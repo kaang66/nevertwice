@@ -19,7 +19,7 @@ Vorher einmal `npm install`. Das holt ein einziges Paket, Aikido Zen (siehe Sich
 - Für die Jury: `npm run jury`. Der Server hört dann im WLAN und schreibt die Adresse jeder Wohnungsseite ins Terminal. Fremde Handys erreichen nur `/w/<wohnung>`, alles andere bleibt an diesem Rechner (`src/jury.ts`).
 - Ohne diese Sperre fürs eigene Handy: `HOST=0.0.0.0 npm start`.
 
-Tests: `npm test` (301 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
+Tests: `npm test` (302 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
 
 Bilder vom Stand der Nacht liegen in `bilder/` (Bühne, Team, Playbook, Gastseite, Ticket von beiden Seiten).
 
@@ -155,8 +155,9 @@ Von Hand geprüft und als falscher Alarm markiert, jeweils mit Grund:
 Was sonst noch schützt:
 
 - Aikido Zen läuft im Server (`-r @aikidosec/firewall/instrument`, `AIKIDO_BLOCK=true`). Es hält zur Laufzeit Injection, Path Traversal und SSRF an. Gegenprobe mit einem absichtlich verwundbaren Server gleicher Bauart: Ohne Zen kam `/etc/passwd` heraus, mit Zen antwortete er „Zen has blocked a path traversal attack“.
-- Jede Antwort trägt Sicherheits-Header (`src/schutz.ts`). HTML bekommt eine strenge Content-Security-Policy: Skripte nur vom eigenen Server oder als genau die eingebetteten Blöcke der Seite, per SHA-256 festgelegt. Keine fremden Quellen, kein Einbetten auf fremden Seiten. Getestet in `test/schutz.test.ts`, im Browser ohne einen einzigen CSP-Verstoß.
+- Jede Antwort trägt Sicherheits-Header (`src/schutz.ts`). HTML bekommt eine strenge Content-Security-Policy: Skripte nur vom eigenen Server oder als genau die eingebetteten Blöcke der Seite, per SHA-256 festgelegt. Stil nur aus den eigenen .css-Dateien, kein Inline-CSS. Keine fremden Quellen, kein Einbetten auf fremden Seiten. Getestet in `test/schutz.test.ts`, im Browser ohne einen einzigen CSP-Verstoß.
 - Keys nur über `.env` oder die Umgebung, nie im Repo. Die ganze Git-Historie ist zusätzlich mit gitleaks geprüft.
+- Jeder Push läuft durch GitHub Actions (`.github/workflows/pruefen.yml`): alle Tests und gitleaks über die ganze Historie. Actions per Commit-SHA festgenagelt, nur Leserechte.
 - Jury-Modus (`npm run jury`): Fremde Geräte im WLAN erreichen nur die Wohnungsseite und was sie braucht (`src/jury.ts`).
 - Zugang von außen (`src/zugang.ts`): Hinter Tunnel und Worker sieht der Server jede Anfrage als `127.0.0.1`. Hat sie den Header `cf-connecting-ip` oder `cf-ray` (oder kommt sie im Jury-Modus von einem fremden Gerät), gilt sie als außen. Dann öffnet `/team?k=<Team-Schlüssel>` einmal den Team-Bereich, danach reicht ein Cookie (HttpOnly, SameSite=Strict, über HTTPS Secure). Eine Wohnung öffnet nur `/w/<id>?k=<Schlüssel dieser Wohnung>`, das Cookie gilt dann für genau ihre Gast-Aufrufe. Schlüssel sind HMAC-SHA256 aus `ZUGANG_GEHEIMNIS`, verglichen in konstanter Zeit. Ohne Schlüssel: 403. `/`, `/gast` und `/w/<Demo-Wohnung>` ohne Schlüssel leiten von außen auf die Demo-Wohnung mit ihrem Schlüssel weiter (der NFC-Sticker, auch wenn der Worker schon selbst weiterleitet). Die Links stehen beim Start in der Konsole. Am Rechner selbst ändert sich nichts. Getestet in `test/zugang.test.ts`.
 - Eingaben haben feste Höchstlängen. Was zu lang ist, wird abgelehnt.
