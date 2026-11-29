@@ -12,7 +12,7 @@ test('CSP erlaubt genau die eingebetteten Skripte jeder Seite', () => {
     for (const [, inhalt] of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
       assert.ok(regel.includes(`'sha256-${createHash('sha256').update(inhalt).digest('base64')}'`), name);
     }
-    assert.ok(!regel.includes("'unsafe-inline' ;") && !/script-src[^;]*unsafe/.test(regel), name);
+    assert.ok(!regel.includes('unsafe'), name); // weder Skript noch Stil inline
   }
   assert.ok(!csp('<script>alert(1)</script>').includes(csp('<script>alert(2)</script>').split('script-src ')[1].split(';')[0]));
 });

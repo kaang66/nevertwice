@@ -300,3 +300,10 @@ label { display: block; font-size: 13px; color: var(--grau); margin: 10px 0 4px;
 .team .term form button { border-radius: 999px; }
 .team .vorschlag { border: 1px solid var(--linie); border-radius: 20px; background: var(--hell); }
 .team .handbuch { border-radius: 12px; }
+
+/* Alte Teamseite: Farben der Kurve als Klassen statt style="", damit die CSP kein Inline-CSS braucht */
+.ta-achse { stroke: var(--linie); }
+.ta-linie { stroke: var(--schwarz); }
+.ta-punkt { fill: var(--lime); stroke: var(--schwarz); }
+.ta-wert { fill: var(--schwarz); }
+.ta-abstand { margin-top: 26px; }

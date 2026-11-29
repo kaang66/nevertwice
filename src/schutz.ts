@@ -17,7 +17,7 @@ export function csp(html: string): string {
   return [
     "default-src 'self'",
     `script-src 'self' ${hashes.join(' ')}`.trim(),
-    "style-src 'self' 'unsafe-inline'", // style="" in den Vorlagen; Stil kann kein Skript ausführen
+    "style-src 'self'", // kein Inline-CSS: Stil nur aus den eigenen .css-Dateien; element.style aus dem eigenen Skript bleibt erlaubt
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
     "connect-src 'self'",

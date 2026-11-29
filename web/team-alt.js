@@ -223,10 +223,10 @@ function kennzahl() {
     <p class="gross zahl${neu('kennzahl')}">${k.anteil} %</p>
     <p class="dazu">${k.ohneMensch} von ${k.faelle} abgeschlossenen Fällen.${davor != null && davor !== k.anteil ? ` Vor dem letzten Fall: ${davor} %.` : ''}</p>
     ${v.length > 1 ? `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Anteil ohne Menschen, Fall für Fall: ${v.map((p) => p.anteil + ' %').join(', ')}">
-      <path d="M2,${H - 8}H${B - 42}" style="stroke: var(--linie)" stroke-width="1" fill="none"/>
-      <path d="${linie}" style="stroke: var(--schwarz)" stroke-width="2" fill="none" stroke-linejoin="miter"/>
-      ${v.map((p, i) => (p.ohneMensch ? `<rect x="${x(i) - 4}" y="${y(p.anteil) - 4}" width="8" height="8" style="fill: var(--lime); stroke: var(--schwarz)" stroke-width="1.5"/>` : '')).join('')}
-      <text x="${B - 34}" y="${y(k.anteil) + 5}" font-size="14" font-weight="700" style="fill: var(--schwarz)">${k.anteil} %</text>
+      <path d="M2,${H - 8}H${B - 42}" class="ta-achse" stroke-width="1" fill="none"/>
+      <path d="${linie}" class="ta-linie" stroke-width="2" fill="none" stroke-linejoin="miter"/>
+      ${v.map((p, i) => (p.ohneMensch ? `<rect x="${x(i) - 4}" y="${y(p.anteil) - 4}" width="8" height="8" class="ta-punkt" stroke-width="1.5"/>` : '')).join('')}
+      <text x="${B - 34}" y="${y(k.anteil) + 5}" font-size="14" font-weight="700" class="ta-wert">${k.anteil} %</text>
     </svg>
     <p class="legende">Jede Stufe ist ein abgeschlossener Fall. Kästchen: ohne Menschen gelöst.</p>` : ''}
     <p class="dazu">${k.gelernt ? `<span class="marker">${k.gelernt} ${k.gelernt === 1 ? 'Regel' : 'Regeln'} dazugelernt</span>` : 'Noch nichts dazugelernt.'}</p>`;
@@ -262,7 +262,7 @@ function regel(r) {
 
 const playbook = () => `<h2>Playbook <small>${s.regeln.filter((r) => r.status === 'aktiv').length} Regeln aktiv. <a class="pb" href="${mit('/playbook')}">Als verlinkte Seiten</a></small></h2>
   ${[...s.regeln].reverse().map(regel).join('')}
-  <h2 style="margin-top:26px">Fest, nie gelernt</h2>
+  <h2 class="ta-abstand">Fest, nie gelernt</h2>
   <p class="grau">Bei Gefahr gibt es keine gelernte Antwort. Diese vier stehen im Code und lassen sich hier nicht ändern.</p>
   <ul class="fest">${s.notfallregeln.map((r) => `<li><b>${esc(r.name)}</b><span>${esc(r.gastText)}</span></li>`).join('')}</ul>`;
 

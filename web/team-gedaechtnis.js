@@ -689,7 +689,7 @@ function graph(zuletzt = '') {
   const BESCHRIFTET = new Set(['regel', 'notfall', 'vorschlag', 'haus', 'team']);
   // Schrift wächst mit dem Graph, sonst wird sie bei großem Graph winzig. Einmal festgelegt, damit nichts springt, wenn eine Notiz dazukommt.
   const fs = lage.fs || (lage.fs = Math.max(9, rb.w / 105));
-  return `<svg class="gd-graph${q ? ' suche' : ''}${sicht && sicht.w < rb.w * 0.55 ? ' nah' : ''}" style="font-size:${fs.toFixed(1)}px" viewBox="${rb.x} ${rb.y} ${rb.w} ${rb.h}" role="img" aria-label="${T(`Graph aller ${keys.length} Notizen und ${kanten.length} Links`, `Graph of all ${keys.length} notes and ${kanten.length} links`)}">
+  return `<svg class="gd-graph${q ? ' suche' : ''}${sicht && sicht.w < rb.w * 0.55 ? ' nah' : ''}" font-size="${fs.toFixed(1)}px" viewBox="${rb.x} ${rb.y} ${rb.w} ${rb.h}" role="img" aria-label="${T(`Graph aller ${keys.length} Notizen und ${kanten.length} Links`, `Graph of all ${keys.length} notes and ${kanten.length} links`)}">
     <g class="kanten">${kanten.map(([a, b]) => `<line data-a="${esc(a)}" data-b="${esc(b)}" x1="${P.get(a)[0].toFixed(1)}" y1="${P.get(a)[1].toFixed(1)}" x2="${P.get(b)[0].toFixed(1)}" y2="${P.get(b)[1].toFixed(1)}"/>`).join('')}</g>
     <g class="knoten">${keys.map((k) => {
       const [x, y] = P.get(k), r = (3 + Math.sqrt(grad(k)) * 1.5) * fs / 9, n = N.get(k);
