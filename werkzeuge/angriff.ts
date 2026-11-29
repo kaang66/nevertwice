@@ -5,6 +5,7 @@ const basis = (process.argv[2] ?? 'http://127.0.0.1:4300').replace(/\/$/, '');
 type Ergebnis = { was: string; erwartet: string; bekam: string; ok: boolean };
 const liste: Ergebnis[] = [];
 const pruefe = (was: string, erwartet: string, bekam: string, ok: boolean) => liste.push({ was, erwartet, bekam, ok });
+const falsch = 'A'.repeat(32); // ein Schlüssel in richtiger Länge, der nicht stimmt
 const hol = (pfad: string, init: RequestInit = {}) => fetch(basis + pfad, { redirect: 'manual', ...init });
 
 // Was jeder Fremde bekommt: der Sticker-Link mit dem Schlüssel der Demo-Wohnung.
@@ -19,8 +20,8 @@ pruefe('Gastseite mit Schlüssel', '200 + __Host-Cookie, HttpOnly, Strict, Secur
 // Schloss
 for (const [was, pfad, init] of [
   ['Team ohne Schlüssel', '/team', {}],
-  ['Team mit falschem Schlüssel', '/team?k=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', {}],
-  ['Team mit gefälschtem Cookie', '/team', { headers: { cookie: 'nt_team=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' } }],
+  ['Team mit falschem Schlüssel', `/team?k=${falsch}`, {}],
+  ['Team mit gefälschtem Cookie', '/team', { headers: { cookie: `__Host-nt_team=${falsch}` } }],
   ['Team mit dem Gast-Cookie', '/team', { headers: { cookie: keks.replace(/^(__Host-)?nt_w_[^=]+/, '__Host-nt_team') } }],
   ['Stand aller Wohnungen', '/api/stand', { headers: { cookie: keks } }],
   ['Playbook', '/playbook', { headers: { cookie: keks } }],
