@@ -34,11 +34,11 @@ zumTeam.href = mit('/team');
 zurBuehne.href = mit('/buehne');
 zumPlaybook.href = mit('/playbook');
 zuBeide.href = mit('/beide');
-modus.innerHTML = demo
-  ? 'Demo-Modus ist an: feste Antworten, nichts geht ins Netz. <a href="/">Normal starten</a>'
-  : 'Für die Bühne ohne Netz und ohne Key: <a href="/?demo=1">Demo-Modus starten</a>';
+modus.replaceChildren(...(demo
+  ? ['Demo-Modus ist an: feste Antworten, nichts geht ins Netz. ', el('a', { href: '/' }, 'Normal starten')]
+  : ['Für die Bühne ohne Netz und ohne Key: ', el('a', { href: '/?demo=1' }, 'Demo-Modus starten')]));
 const LOOKS = { arbio: 'Arbio', mappe: 'Gästemappe', schild: 'Hausnummer', aushang: 'Aushang' };
-looks.innerHTML = 'Aussehen: ' + Object.entries(LOOKS).map(([k, n]) => `<a href="${mit('/?look=' + k)}" aria-current="${document.documentElement.dataset.look === k}">${n}</a>`).join(' · ');
+looks.replaceChildren('Aussehen: ', ...Object.entries(LOOKS).flatMap(([k, n], i) => [...(i ? [' · '] : []), el('a', { href: mit('/?look=' + k), 'aria-current': String(document.documentElement.dataset.look === k) }, n)]));
 try {
   const liste = await hole('/api/wohnungen');
   wohnungen.replaceChildren(...liste.map((w) => el('li', { class: 'wohnung' },

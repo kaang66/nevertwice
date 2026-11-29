@@ -54,8 +54,13 @@ export function ortszeit(datum: string, uhrzeit: string, zone: string): string {
   return new Date(alsUtc.getTime() - versatz(new Date(alsUtc.getTime() - versatz(alsUtc)))).toISOString();
 }
 
+const DATEIEN = new Set(['properties.json', 'units.json', 'reservations.json']);
+
 export function ladeStammdaten(ordner = ORDNER): { wohnungen: Wohnung[]; buchungen: Buchung[] } {
-  const lies = (datei: string) => JSON.parse(readFileSync(join(ordner, datei), 'utf8'));
+  const lies = (datei: string) => {
+    if (!DATEIEN.has(datei)) throw new Error(`unbekannte Datei: ${datei}`); // nur Arbios drei feste Dateien, nie ein Pfad aus Daten
+    return JSON.parse(readFileSync(join(ordner, datei), 'utf8'));
+  };
   // shortcut: die alte, selbst ausgedachte Form lebt nur noch als Testwelt der Server-Tests (daten/arbio-mock); weg, wenn die Tests auf Arbios Daten laufen
   if (!existsSync(join(ordner, 'units.json'))) return alteForm(lies);
 
