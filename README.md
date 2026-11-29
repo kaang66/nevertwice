@@ -19,7 +19,7 @@ Vorher einmal `npm install`. Das holt ein einziges Paket, Aikido Zen (siehe Sich
 - Für die Jury: `npm run jury`. Der Server hört dann im WLAN und schreibt die Adresse jeder Wohnungsseite ins Terminal. Fremde Handys erreichen nur `/w/<wohnung>`, alles andere bleibt an diesem Rechner (`src/jury.ts`).
 - Fürs eigene Handy im WLAN: `HOST=0.0.0.0 npm start`. Auch dann braucht jedes Gerät außer dem Mac einen Schlüssel-Link (stehen beim Start in der Konsole).
 
-Tests: `npm test` (307 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
+Tests: `npm test` (306 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
 
 Bilder vom Stand der Nacht liegen in `bilder/` (Bühne, Team, Playbook, Gastseite, Ticket von beiden Seiten).
 
