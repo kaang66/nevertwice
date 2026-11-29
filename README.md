@@ -17,9 +17,9 @@ Vorher einmal `npm install`. Das holt ein einziges Paket, Aikido Zen (siehe Sich
 - `/beide` zeigt jedes Ticket von beiden Seiten: was der Gast sieht und was das Team sieht.
 - "Demo zurücksetzen" unten in der Team-Ansicht stellt den Anfang wieder her.
 - Für die Jury: `npm run jury`. Der Server hört dann im WLAN und schreibt die Adresse jeder Wohnungsseite ins Terminal. Fremde Handys erreichen nur `/w/<wohnung>`, alles andere bleibt an diesem Rechner (`src/jury.ts`).
-- Ohne diese Sperre fürs eigene Handy: `HOST=0.0.0.0 npm start`.
+- Fürs eigene Handy im WLAN: `HOST=0.0.0.0 npm start`. Auch dann braucht jedes Gerät außer dem Mac einen Schlüssel-Link (stehen beim Start in der Konsole).
 
-Tests: `npm test` (302 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
+Tests: `npm test` (307 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
 
 Bilder vom Stand der Nacht liegen in `bilder/` (Bühne, Team, Playbook, Gastseite, Ticket von beiden Seiten).
 
@@ -133,6 +133,8 @@ Vonage (SMS ans Team) ist gestrichen, es gibt kein Konto. Der Adapter `src/adapt
 
 ## Sicherheit
 
+Ausführlich, mit Bedrohungsmodell, allen Schichten und der geprüften Liste (OWASP Top 10, API Top 10, LLM Top 10, ASVS, OpenSSF, 161 Punkte mit Belegen): [SECURITY.md](SECURITY.md). Angriff auf die laufende Instanz zum Nachmachen: `node werkzeuge/angriff.ts <URL>`.
+
 Das Repo ist bei Aikido verbunden (Code, Abhängigkeiten, Geheimnisse, Infrastruktur). Stand jetzt: 0 offene Befunde.
 
 Was Aikido gefunden hat und was daraus wurde:
@@ -154,12 +156,12 @@ Von Hand geprüft und als falscher Alarm markiert, jeweils mit Grund:
 
 Was sonst noch schützt:
 
-- Aikido Zen läuft im Server (`-r @aikidosec/firewall/instrument`, `AIKIDO_BLOCK=true`). Es hält zur Laufzeit Injection, Path Traversal und SSRF an. Gegenprobe mit einem absichtlich verwundbaren Server gleicher Bauart: Ohne Zen kam `/etc/passwd` heraus, mit Zen antwortete er „Zen has blocked a path traversal attack“.
+- Aikido Zen läuft im Server (`-r @aikidosec/firewall/instrument`, `AIKIDO_BLOCK=true`). Es hält zur Laufzeit Path Traversal, Shell- und SQL-Injection und SSRF an Dateisystem, Prozessen und ausgehenden Aufrufen an. Den JSON-Körper liest Zen bei rohem `node:http` nicht und bremst nichts, das machen die Allowlists im Code und `src/bremse.ts`. Gegenprobe mit einem absichtlich verwundbaren Server gleicher Bauart: Ohne Zen kam `/etc/passwd` heraus, mit Zen antwortete er „Zen has blocked a path traversal attack“.
 - Jede Antwort trägt Sicherheits-Header (`src/schutz.ts`). HTML bekommt eine strenge Content-Security-Policy: Skripte nur vom eigenen Server oder als genau die eingebetteten Blöcke der Seite, per SHA-256 festgelegt. Stil nur aus den eigenen .css-Dateien, kein Inline-CSS. Keine fremden Quellen, kein Einbetten auf fremden Seiten. Getestet in `test/schutz.test.ts`, im Browser ohne einen einzigen CSP-Verstoß.
 - Keys nur über `.env` oder die Umgebung, nie im Repo. Die ganze Git-Historie ist zusätzlich mit gitleaks geprüft.
 - Jeder Push läuft durch GitHub Actions (`.github/workflows/pruefen.yml`): alle Tests und gitleaks über die ganze Historie. Actions per Commit-SHA festgenagelt, nur Leserechte.
 - Jury-Modus (`npm run jury`): Fremde Geräte im WLAN erreichen nur die Wohnungsseite und was sie braucht (`src/jury.ts`).
-- Zugang von außen (`src/zugang.ts`): Hinter Tunnel und Worker sieht der Server jede Anfrage als `127.0.0.1`. Hat sie den Header `cf-connecting-ip` oder `cf-ray` (oder kommt sie im Jury-Modus von einem fremden Gerät), gilt sie als außen. Dann öffnet `/team?k=<Team-Schlüssel>` einmal den Team-Bereich, danach reicht ein Cookie (HttpOnly, SameSite=Strict, über HTTPS Secure). Eine Wohnung öffnet nur `/w/<id>?k=<Schlüssel dieser Wohnung>`, das Cookie gilt dann für genau ihre Gast-Aufrufe. Schlüssel sind HMAC-SHA256 aus `ZUGANG_GEHEIMNIS`, verglichen in konstanter Zeit. Ohne Schlüssel: 403. `/`, `/gast` und `/w/<Demo-Wohnung>` ohne Schlüssel leiten von außen auf die Demo-Wohnung mit ihrem Schlüssel weiter (der NFC-Sticker, auch wenn der Worker schon selbst weiterleitet). Die Links stehen beim Start in der Konsole. Am Rechner selbst ändert sich nichts. Getestet in `test/zugang.test.ts`.
+- Zugang von außen (`src/zugang.ts`): Hinter Tunnel und Worker sieht der Server jede Anfrage als `127.0.0.1`. Hat sie den Header `cf-connecting-ip` oder `cf-ray` (oder kommt sie von einem anderen Gerät als dem Mac), gilt sie als außen. Dann öffnet `/team?k=<Team-Schlüssel>` einmal den Team-Bereich, danach reicht ein Cookie (HttpOnly, SameSite=Strict, über HTTPS `__Host-` und Secure; `?k=` verschwindet sofort aus der Adresszeile). Eine Wohnung öffnet nur `/w/<id>?k=<Schlüssel dieser Wohnung>`, das Cookie gilt dann für genau ihre Gast-Aufrufe. Schlüssel sind HMAC-SHA256 aus `ZUGANG_GEHEIMNIS`, verglichen in konstanter Zeit. Ohne Schlüssel: 403. `/`, `/gast` und `/w/<Demo-Wohnung>` ohne Schlüssel leiten von außen auf die Demo-Wohnung mit ihrem Schlüssel weiter (der NFC-Sticker, auch wenn der Worker schon selbst weiterleitet). Die Links stehen beim Start in der Konsole. Am Rechner selbst ändert sich nichts, außer: Host muss `localhost` oder eine IP sein und seitenfremde Anfragen (`Sec-Fetch-Site: cross-site`) werden abgewiesen, gegen DNS-Rebinding und CSRF. Getestet in `test/zugang.test.ts`.
 - Eingaben haben feste Höchstlängen. Was zu lang ist, wird abgelehnt.
 
 Bremsen gegen Missbrauch (`src/bremse.ts`): Ein Skript soll weder SMS noch Gemini, Gradium oder die Steckdose im Sekundentakt auslösen. Je Wohnung gelten schalten 10, nachricht 20, foto 5, vorlesen, hoeren und gesprochen je 20 pro Minute, panik 3 in 10 Minuten je Wohnung und Absender (so sperrt ein Fremder den Knopf nie für den echten Gast). Alle POSTs und Handbuch-Suchen eines Absenders zusammen höchstens 60 pro Minute, `/api/handbuch` und `/api/terminal` höchstens 10, dazu höchstens 20 offene Live-Verbindungen (`/api/strom`). Darüber antwortet der Server mit 429 und `retry-after`. Absender ist `cf-connecting-ip`, aber nur von 127.0.0.1 (über Tunnel und Worker sieht der Server sonst nur 127.0.0.1, im WLAN zählt die echte Adresse). Direkt am Mac ohne Cloudflare bremst nichts, und nur dort gilt man im Jury-Modus als Team. Der Demo-Modus (`?demo=1`) hat dieselben Grenzen, er schreibt in denselben Stand. Zusätzlich hat jeder bezahlte Dienst einen Deckel pro Stunde: 30 SMS für Gast-Tickets (je Wohnung höchstens 5), eigener Topf von 20 für Notfall-SMS, 600 Gemini-Aufrufe, 300 Gradium-Aufrufe, 100 Tavily-Suchen. Danach verhält sich der Adapter wie ohne Key (Wortlisten, Browser-Stimme, SMS als Fehler im Team-Stand). Alles nur im Speicher, ein Neustart setzt die Zähler zurück.

@@ -417,7 +417,7 @@ function rueckmeldung(z: Zustand, u: Umgebung, fall: Fall, geholfen: boolean): v
   };
 
   if (a) {
-    meldeAusgang(z, u, a, geholfen ? 'geholfen' : 'nicht_geholfen');
+    meldeAusgang(z, u, a, geholfen ? 'geholfen' : 'nicht_geholfen', fall.buchungId);
     fall.protokoll.push({ um: stempel(u), art: 'rueckmeldung', begruendung: [`Gast: Regel ${a.regelId} hat ${geholfen ? '' : 'nicht '}geholfen.`] });
     if (geholfen) {
       schliesseFall(z, u, fall, fall.ticketId || a.freigabeVon ? 'mit_mensch' : 'ohne_mensch');
@@ -709,8 +709,8 @@ export async function uebersetzeOffenes(z: Zustand, u: Umgebung): Promise<number
     for (const n of offen) {
       const ein = [n.text, ...(n.schritte ?? [])];
       const teil = aus.slice(i, (i += ein.length)).map((t) => t.trim());
-      // Neuer Link: Diese Nachricht bleibt deutsch und wird nicht bei jedem POST neu angefragt.
-      if (bringtNeues(ein, teil, [LINK])) {
+      // Neuer Link oder neue Zahl (Telefonnummer, Code): Diese Nachricht bleibt deutsch und wird nicht bei jedem POST neu angefragt.
+      if (bringtNeues(ein, teil, [LINK, ZAHL])) {
         n.fremdVerworfen = g.sprache;
         continue;
       }

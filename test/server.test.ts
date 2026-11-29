@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { token } from '../src/zugang.ts';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { request } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -285,4 +286,35 @@ test('Server: Handbuch und Terminal sind über den Tunnel je Absender gebremst',
   for (let i = 0; i < 10; i++) assert.notEqual((await terminal()).status, 429);
   assert.equal((await terminal()).status, 429);
   await gut('/api/zuruecksetzen', {});
+});
+
+// Angriff: fremde HTTP-Methoden und die Meldestelle für Lücken.
+test('Server: nur GET, HEAD und POST; security.txt ist von außen ohne Schlüssel lesbar', async () => {
+  for (const method of ['PUT', 'DELETE', 'PATCH', 'OPTIONS']) {
+    const r = await fetch(`${basis}/api/stand`, { method, headers: { 'cf-connecting-ip': '203.0.113.80' } });
+    assert.equal(r.status, 405, method);
+    assert.equal(r.headers.get('allow'), 'GET, HEAD, POST');
+    assert.equal(r.headers.get('x-content-type-options'), 'nosniff', 'auch die Absage trägt die Sicherheits-Header');
+  }
+  const txt = await fetch(`${basis}/.well-known/security.txt`, { headers: { 'cf-connecting-ip': '203.0.113.81' } });
+  assert.equal(txt.status, 200);
+  const inhalt = await txt.text();
+  assert.match(inhalt, /^Contact: https:\/\//m);
+  assert.ok(new Date(/^Expires: (.+)$/m.exec(inhalt)![1]) > new Date(), 'Expires liegt in der Zukunft');
+  assert.equal((await fetch(`${basis}/team`, { headers: { 'cf-connecting-ip': '203.0.113.81' } })).status, 403, 'das Schloss gilt weiter');
+});
+
+// Angriff auf den Mac selbst: Eine fremde Webseite im Browser des Teams (CSRF) oder ein umgebogener Name (DNS-Rebinding) bekommt keine Team-Rechte.
+test('Server: am Mac nur mit lokalem Host und nicht von fremden Seiten', async () => {
+  const stand = (headers: Record<string, string>) => fetch(`${basis}/api/stand?demo=1`, { headers });
+  assert.equal((await stand({})).status, 200, 'am Mac wie bisher');
+  // fetch setzt den Host selbst, deshalb hier node:http.
+  const mitHost = (host: string) => new Promise<number>((ok, nein) => request(`${basis}/api/stand?demo=1`, { headers: { host } }, (r) => { r.resume(); ok(r.statusCode!); }).on('error', nein).end());
+  assert.equal(await mitHost('localhost:4300'), 200);
+  assert.equal(await mitHost('[::1]:4300'), 200);
+  assert.equal(await mitHost('boese.example:4300'), 403, 'DNS-Rebinding');
+  assert.equal(await mitHost('localhost.boese.example'), 403);
+  const zurueck = await fetch(`${basis}/api/zuruecksetzen?demo=1`, { method: 'POST', headers: { 'sec-fetch-site': 'cross-site', 'content-type': 'text/plain' }, body: '{}' });
+  assert.equal(zurueck.status, 403, 'CSRF von einer fremden Seite');
+  assert.equal((await fetch(`${basis}/w/ka12-3`, { method: 'HEAD' })).status, 200, 'HEAD wie GET');
 });

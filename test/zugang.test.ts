@@ -78,7 +78,7 @@ test('Von außen: Der Team-Schlüssel öffnet einmal, danach reicht das Cookie',
   const r = await aussen(`/team?k=${token(GEHEIM, 'team')}`);
   assert.equal(r.status, 200);
   const keks = keksAus(r);
-  assert.ok(keks.startsWith('nt_team='));
+  assert.ok(keks.startsWith('__Host-nt_team='));
   assert.equal((await aussen('/api/stand', { keks })).status, 200);
   assert.equal((await aussen('/playbook', { keks })).status, 200);
   assert.equal((await aussen('/api/gast/ka12-7', { keks })).status, 200);
@@ -98,7 +98,7 @@ test('Von außen: / und /gast leiten zur Demo-Wohnung weiter, mit ihrem Schlüss
   assert.equal(ziel, `/w/ka12-3?k=${token(GEHEIM, 'wohnung:ka12-3')}&demo=1`);
   const an = await fetch(`${basis}${ziel}`, { redirect: 'manual', headers: { 'cf-connecting-ip': '203.0.113.7' } });
   assert.equal(an.status, 200);
-  assert.ok(keksAus(an).startsWith('nt_w_ka12-3='));
+  assert.ok(keksAus(an).startsWith('__Host-nt_w_ka12-3='));
   // Falscher Schlüssel an der Demo-Wohnung: auch nur weiter zum richtigen, fremde Wohnungen bleiben zu.
   assert.equal((await aussen('/w/ka12-3?k=falsch')).status, 302);
   assert.equal((await aussen('/w/ka12-7')).status, 403);

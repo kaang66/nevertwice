@@ -378,14 +378,16 @@ export function merkeAnwendung(z: Zustand, u: Umgebung, fall: Fall, regel: Regel
   return a;
 }
 
-export function meldeAusgang(z: Zustand, u: Umgebung, a: Anwendung, ausgang: 'geholfen' | 'nicht_geholfen' | 'abgebrochen'): void {
+// buchungId kommt nur vom Gast: Dessen „nein“ zählt je Regelversion und Buchung einmal, sonst schickt ein Gast mit zwei Fällen eine Regel für alle in die Prüfung.
+export function meldeAusgang(z: Zustand, u: Umgebung, a: Anwendung, ausgang: 'geholfen' | 'nicht_geholfen' | 'abgebrochen', buchungId?: string): void {
   if (a.ausgang !== 'offen') return;
   a.ausgang = ausgang;
   const r = z.regeln.find((x) => x.id === a.regelId && x.version === a.version);
   if (!r) return; // feste Regel oder inzwischen neue Version: zählt nicht
   r.offen = Math.max(0, r.offen - 1);
+  const schonGezaehlt = buchungId !== undefined && z.faelle.some((f) => f.buchungId === buchungId && f.anwendungen.some((x) => x !== a && x.regelId === a.regelId && x.version === a.version && x.ausgang === 'nicht_geholfen'));
   if (ausgang === 'geholfen') r.erfolge++;
-  if (ausgang === 'nicht_geholfen') r.fehlschlaege++;
+  if (ausgang === 'nicht_geholfen' && !schonGezaehlt) r.fehlschlaege++;
   bewerte(u, r);
 }
 

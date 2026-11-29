@@ -30,7 +30,7 @@ export function tavily(o: { key?: string; fetch?: typeof fetch; timeoutMs?: numb
         if (!Array.isArray(liste)) return demo(frage);
         return {
           quelle: 'tavily' as const,
-          treffer: liste.slice(0, 3).map((t: any) => ({ titel: String(t.title ?? ''), url: String(t.url ?? ''), auszug: glatt(String(t.content ?? '')).slice(0, 280) })),
+          treffer: liste.slice(0, 3).map((t: any) => ({ titel: String(t.title ?? ''), url: /^https?:\/\//i.test(String(t.url ?? '')) ? String(t.url) : '', auszug: glatt(String(t.content ?? '')).slice(0, 280) })),
         };
       } catch {
         return demo(frage);

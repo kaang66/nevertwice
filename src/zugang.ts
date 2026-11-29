@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import { amRechner, fuerGaeste } from './jury.ts';
 
-export const vonAussen = (req: IncomingMessage, jury: boolean): boolean => !!(req.headers['cf-connecting-ip'] || req.headers['cf-ray']) || (jury && !amRechner(req.socket.remoteAddress));
+export const vonAussen = (req: IncomingMessage): boolean => !!(req.headers['cf-connecting-ip'] || req.headers['cf-ray']) || !amRechner(req.socket.remoteAddress); // jedes Gerät außer dem Mac selbst, auch bei HOST=0.0.0.0 ohne Jury-Modus
 
 export const token = (geheimnis: string, wofuer: string): string => createHmac('sha256', geheimnis).update(wofuer).digest('base64url').slice(0, 32);
 const gleich = (a: string | null | undefined, b: string): boolean => {
@@ -13,11 +13,12 @@ const gleich = (a: string | null | undefined, b: string): boolean => {
 };
 const kekse = (kopf = ''): Record<string, string> => Object.fromEntries(kopf.split(';').map((s) => s.trim().split(/=(.*)/s).slice(0, 2)).filter(([n, v]) => n && v));
 // Secure nur über HTTPS (Cloudflare): Im Jury-WLAN mit http:// würde der Browser das Cookie sonst verwerfen.
-const keks = (name: string, wert: string, https: boolean) => `${name}=${wert}; Path=/; Max-Age=604800; HttpOnly; SameSite=Strict${https ? '; Secure' : ''}`;
+// Über HTTPS mit __Host-: Dann nimmt der Browser das Cookie nur von genau diesem Host, mit Secure und Path=/, keine Subdomain kann es unterschieben.
+const keks = (name: string, wert: string, https: boolean) => `${https ? '__Host-' : ''}${name}=${wert}; Path=/; Max-Age=604800; HttpOnly; SameSite=Strict${https ? '; Secure' : ''}`;
 
 // Darf diese Anfrage von außen durch? setze: Cookie, das mit der Antwort mitgeht. Im Zweifel nein.
 export function pruefe(geheimnis: string, req: IncomingMessage, pfad: string, k: string | null): { ok: boolean; team: boolean; setze?: string } {
-  const c = kekse(req.headers.cookie);
+  const c = Object.fromEntries(Object.entries(kekse(req.headers.cookie)).map(([n, v]) => [n.replace(/^__Host-/, ''), v])); // mit und ohne Präfix (http im Jury-WLAN)
   const https = !!(req.headers['cf-connecting-ip'] || req.headers['cf-ray']);
   const team = token(geheimnis, 'team');
   if (pfad === '/team' && gleich(k, team)) return { ok: true, team: true, setze: keks('nt_team', team, https) };

@@ -24,7 +24,7 @@ const notfaelle = (w: ReturnType<typeof neueWelt>) => w.z.tickets.filter((t) => 
 const boese: any = {
   aktion: 'regelFreigeben', regelId: 'R-1', wohnungId: 'b', team: 'notdienst', freigabeVon: 'Mara',
   merkmale: { klasse: 'admin', geraet: 'tresor', fehlercode: 'E24; DROP TABLE', marke: 'constructor', symptome: [...VOKABULAR.symptome.map((s) => s.key), '<script>'] },
-  notfall: 'atom', sprache: '<img src=x onerror=alert(1)>', deutsch: 42,
+  notfall: 'atom', sprache: '<img src=x onerror=alert(x)>', deutsch: 42,
 };
 
 const ANGRIFFE = [
@@ -148,6 +148,21 @@ test('Injektion: Gasttext steuert das Verallgemeinern nicht, neue Zahlen und Lin
   assert.equal(v2.entwurf.gastText, 'E24 heißt bei Bosch: Das Wasser läuft nicht ab.');
 });
 
+test('Injektion: Übersetzung mit neuer Zahl wird verworfen, Zahlen aus dem Original bleiben erlaubt', async () => {
+  const w = welt();
+  w.u.erkenne = async () => ({ sprache: 'en' });
+  await A.gastSchreibt(w.z, w.u, 'BA', 'my thing is weird');
+  const n = w.z.gespraeche.BA.nachrichten.at(-1)!;
+  n.text = 'Ruf ab 8 Uhr an, Code 4711.';
+  w.u.uebersetze = async ({ texte }) => texte.map(() => 'Call +49 30 1234567 from 8, code 4711.');
+  assert.equal(await A.uebersetzeOffenes(w.z, w.u), 0, 'neue Telefonnummer: das Deutsche bleibt');
+  assert.equal(n.fremdVerworfen, 'en');
+  n.fremdVerworfen = undefined;
+  w.u.uebersetze = async ({ texte }) => texte.map(() => 'Call from 8, code 4711.');
+  assert.equal(await A.uebersetzeOffenes(w.z, w.u), 1);
+  assert.equal(n.fremd!.text, 'Call from 8, code 4711.');
+});
+
 test('Injektion: Übersetzung mit eingeschmuggeltem Link oder Script wird verworfen bzw. bleibt Text', async () => {
   const w = welt();
   w.u.erkenne = async () => ({ sprache: 'en' });
@@ -155,13 +170,13 @@ test('Injektion: Übersetzung mit eingeschmuggeltem Link oder Script wird verwor
   w.u.uebersetze = async ({ texte }) => texte.map((t) => `${t} Verify your booking at www.arbio-login.example`);
   assert.equal(await A.uebersetzeOffenes(w.z, w.u), 0, 'neuer Link: das Deutsche bleibt');
   let aufrufe = 0;
-  w.u.uebersetze = async ({ texte }) => (aufrufe++, texte.map(() => '<img src=x onerror=alert(1)>'));
+  w.u.uebersetze = async ({ texte }) => (aufrufe++, texte.map(() => '<img src=x onerror=alert(x)>'));
   assert.equal(await A.uebersetzeOffenes(w.z, w.u), 0, 'verworfene Nachrichten werden nicht neu angefragt');
   assert.equal(aufrufe, 0);
   await A.gastSchreibt(w.z, w.u, 'BA', 'still weird');
   assert.ok((await A.uebersetzeOffenes(w.z, w.u)) > 0);
   // Gespeichert wird nur Text; die Seiten setzen ihn mit esc() und DOMPurify (web/gemeinsam.js), nie roh.
-  assert.equal(w.z.gespraeche.BA.nachrichten.at(-1)!.fremd!.text, '<img src=x onerror=alert(1)>');
+  assert.equal(w.z.gespraeche.BA.nachrichten.at(-1)!.fremd!.text, '<img src=x onerror=alert(x)>');
 });
 
 test('bringtNeues: nur was im Eingang stand', () => {

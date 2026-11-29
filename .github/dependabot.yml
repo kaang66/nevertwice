@@ -1,0 +1,11 @@
+# Meldet neue Versionen und Lücken: das einzige npm-Paket (Aikido Zen) und die per SHA festgenagelten Actions.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

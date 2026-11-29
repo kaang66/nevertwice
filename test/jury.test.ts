@@ -40,3 +40,11 @@ test('Absender: cf-connecting-ip gilt nur vom Tunnel auf diesem Rechner, sonst z
   assert.equal(absender(anfrage('192.168.178.23', '10.9.9.1')), '192.168.178.23');
   assert.equal(absender(anfrage('192.168.178.23')), '192.168.178.23');
 });
+
+test('Absender: x-nt-ip vom Worker zählt nur mit dem richtigen Schlüssel', () => {
+  const mit = (h: Record<string, string>) => absender({ headers: { 'cf-connecting-ip': '2a06:98c0:3600::103', ...h }, socket: { remoteAddress: '127.0.0.1' } }, 'geheim-geheim');
+  assert.equal(mit({ 'x-nt-ip': '203.0.113.9', 'x-nt-schluessel': 'geheim-geheim' }), '203.0.113.9');
+  assert.equal(mit({ 'x-nt-ip': '203.0.113.9', 'x-nt-schluessel': 'falsch-falsch' }), '2a06:98c0:3600::103', 'gefälscht: zählt die Cloudflare-Adresse');
+  assert.equal(mit({ 'x-nt-ip': '203.0.113.9' }), '2a06:98c0:3600::103');
+  assert.equal(absender({ headers: { 'x-nt-ip': '203.0.113.9', 'x-nt-schluessel': 'geheim-geheim' }, socket: { remoteAddress: '192.168.1.5' } }, 'geheim-geheim'), '192.168.1.5', 'im WLAN zählt die echte Adresse');
+});

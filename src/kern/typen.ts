@@ -168,7 +168,7 @@ export type Nachricht = {
   deutsch?: string; // Gast schrieb in einer anderen Sprache: so liest es das Team
   englisch?: string; // Gast schrieb nicht englisch: so liest es das Team in der englischen Ansicht
   fremd?: { sprache: string; text: string; schritte?: string[] }; // Antwort in der Sprache des Gastes
-  fremdVerworfen?: string; // Übersetzung in diese Sprache brachte einen neuen Link: nicht noch einmal anfragen
+  fremdVerworfen?: string; // Übersetzung in diese Sprache brachte einen neuen Link oder eine neue Zahl: nicht noch einmal anfragen
 };
 export type Gespraech = {
   buchungId: string;

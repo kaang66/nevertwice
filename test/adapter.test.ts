@@ -35,6 +35,7 @@ test('Gemini: richtige URL, Key nur im Header, Antwort wird zu Merkmalen', async
   assert.ok(!aufrufe[0].url.includes('GEHEIM'));
   const body = JSON.parse(aufrufe[0].init.body);
   assert.equal(body.generationConfig.temperature, 0);
+  assert.equal(body.generationConfig.maxOutputTokens, 4096, 'Antwortlänge gedeckelt');
   assert.equal(body.generationConfig.responseMimeType, 'application/json');
   assert.ok(body.generationConfig.responseSchema.properties.geraet.enum.includes('spuelmaschine'));
 });

@@ -89,7 +89,8 @@ export function gemini(o: GeminiOptionen): Adapter {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: anweisung }] },
           contents: [{ role: 'user', parts: typeof text === 'string' ? [{ text }] : text }],
-          generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema, thinkingConfig: denken },
+          // Deckel gegen teure Endlosantworten; 4096, weil eine Übersetzung bis zu acht Nachrichten samt Schritten auf einmal zurückgibt.
+          generationConfig: { temperature: 0, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: schema, thinkingConfig: denken },
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });

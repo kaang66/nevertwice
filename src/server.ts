@@ -87,7 +87,7 @@ let version = 1;
 const aufDeutsch = new Map<string, string>();
 if (ki) {
   const texte = [...new Set(z.wohnungen.flatMap((w) => [w.info?.haus, ...(w.info?.tipps ?? []).map((t) => t.text)]).filter((t): t is string => !!t))];
-  if (texte.length) ki.uebersetze({ sprache: 'de', texte }).then((aus) => aus?.forEach((t, i) => aufDeutsch.set(texte[i], t)), () => {});
+  if (texte.length) ki.uebersetze({ sprache: 'de', texte }).then((aus) => aus?.forEach((t, i) => { if (!A.bringtNeues([texte[i]], [t], [A.LINK, A.ZAHL])) aufDeutsch.set(texte[i], t); }), () => {}); // neue Zahl oder neuer Link: Original bleiben lassen
 }
 const deutsch = (t: string) => aufDeutsch.get(t) ?? t;
 let kette: Promise<unknown> = Promise.resolve();
@@ -511,7 +511,7 @@ async function frage(pfad: string, req: IncomingMessage, res: ServerResponse, de
   const hoeren = /^\/api\/gast\/([^/]+)\/hoeren$/.exec(pfad);
   if (hoeren) {
     const g = A.gespraech(z, buchungIn(hoeren[1], umgebung(demo)).id);
-    const zugang = demo ? null : await stimme.zugang(g.sprache);
+    const zugang = demo || vonAussen(req) ? null : await stimme.zugang(g.sprache); // ein Gradium-Schlüssel verlässt nie den Mac; die Seite nimmt dann den Weg über /gesprochen
     console.log(`Diktat live: ${zugang ? 'Schlüssel geholt' : 'kein Schlüssel, Browser schickt die Aufnahme danach'}`);
     if (!zugang) throw new Regelverstoss('Live-Diktat geht gerade nicht.');
     sende(res, 200, zugang);
@@ -523,7 +523,7 @@ async function frage(pfad: string, req: IncomingMessage, res: ServerResponse, de
     const ton = await liesRoh(req, 4_000_000);
     const typ = String(req.headers['content-type'] ?? '').split(';')[0];
     const text = demo ? ATTRAPPE_GEHOERT : await stimme.hoere(ton, typ, g.sprache);
-    console.log(`Diktat: ${typ}, ${ton.length} Bytes, ${text ? `${text.length} Zeichen erkannt` : 'nichts erkannt'}`); // fürs Testen am Handy, ohne den Text selbst
+    console.log(`Diktat: ${fuersLog(typ)}, ${ton.length} Bytes, ${text ? `${text.length} Zeichen erkannt` : 'nichts erkannt'}`); // fürs Testen am Handy, ohne den Text selbst
     if (!text) throw new Regelverstoss('Das habe ich nicht verstanden. Schreib es mir bitte.');
     sende(res, 200, { text, attrappe: demo || !stimme.echt });
     return true;
@@ -546,6 +546,7 @@ const GRENZEN: Record<string, [number, number]> = {
 const PRO_ABSENDER = 60; // alle POSTs und Handbuch-Suchen eines Absenders zusammen pro Minute
 const TEUER = new Set(['/api/handbuch', '/api/terminal']); // je Aufruf eine bezahlte Suche oder Gemini, ohne Grenze je Wohnung
 const STROEME_PRO_ABSENDER = 20;
+const WORKER = token(GEHEIMNIS, 'worker'); // derselbe Wert steht als Secret im Cloudflare-Worker
 const zaehler = bremse();
 const stroeme = new Map<string, number>();
 
@@ -558,10 +559,22 @@ function gebremst(wer: string, pfad: string): number {
   if (!aktion || !GRENZEN[aktion]) return 0;
   const wohnung = z.wohnungen.find((w) => w.id === wohnungId)?.id ?? '?'; // erfundene IDs teilen sich einen Eintrag, statt die Tabelle zu füllen
   // Panik nur je Absender: Sonst sperren drei kaputte Anfragen den Knopf für den echten Gast. Die Kosten deckelt der Notfall-Topf der SMS.
+  // Nachricht und Foto rufen Gemini: je Wohnung höchstens 150 pro Stunde, damit eine Wohnung den gemeinsamen Gemini-Deckel nie allein leert.
+  if ((aktion === 'nachricht' || aktion === 'foto') && zaehler(`stunde:${wohnung}`, 150, 3_600_000)) return zaehler(`stunde:${wohnung}`, 150, 3_600_000);
   return zaehler(`${wohnung}:${aktion}${aktion === 'panik' ? `:${wer}` : ''}`, ...GRENZEN[aktion]);
 }
 
+// Abgewiesenes ins Log, damit ein Angriff während der Demo sichtbar ist. Ohne Query und Cookie: Dort stehen Schlüssel.
+const fuersLog = (s: string) => s.replace(/[\x00-\x1f\x7f]/g, '?').slice(0, 120); // kein Zeilenumbruch von außen, sonst fälscht er Log-Zeilen
+
+function abweisen(req: IncomingMessage, res: ServerResponse, status: number, pfad: string, text: string): void {
+  console.warn(`abgewiesen ${status} ${fuersLog(req.method ?? '')} ${fuersLog(pfad)} von ${fuersLog(absender(req, WORKER) ?? 'lokal')}`);
+  req.resume();
+  sende(res, status, text, 'text/plain; charset=utf-8');
+}
+
 function zuViel(res: ServerResponse, sekunden: number, fehler: string): void {
+  console.warn(`gebremst 429 für ${sekunden} s: ${fehler.slice(0, 60)}`);
   res.setHeader('retry-after', String(sekunden));
   sende(res, 429, { fehler });
 }
@@ -574,8 +587,24 @@ async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void>
   } catch {
     return sende(res, 400, 'Diese Adresse ist kaputt.', 'text/plain; charset=utf-8'); // %E0 und Co.: Fehler des Aufrufers, kein Serverfehler
   }
+  // Nur GET, HEAD und POST: PUT, DELETE, TRACE und Co. gibt es hier nicht, also gar nicht erst durchlassen.
+  if (!['GET', 'HEAD', 'POST'].includes(req.method ?? '')) {
+    req.resume();
+    res.setHeader('allow', 'GET, HEAD, POST');
+    return sende(res, 405, 'Diese Methode gibt es hier nicht.', 'text/plain; charset=utf-8');
+  }
+  // RFC 9116: wo man eine Lücke meldet. Öffentlich, auch ohne Schlüssel.
+  if (pfad === '/.well-known/security.txt') return sende(res, 200, SICHERHEIT_TXT, 'text/plain; charset=utf-8');
   const demo = url.searchParams.get('demo') === '1';
-  if (vonAussen(req, JURY)) {
+  const aussen = vonAussen(req);
+  // Am Mac ohne Schlüssel ist man Team. Damit keine fremde Webseite im Browser des Teams das ausnutzt:
+  // Host nur localhost oder eine IP (gegen DNS-Rebinding), und keine Anfrage, die der Browser als seitenfremd markiert (gegen CSRF).
+  if (!aussen) {
+    const host = /^(?:\[[0-9a-f:.]+\]|[^:]+)/i.exec(req.headers.host ?? '')?.[0] ?? '';
+    if (!/^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:.]+\])$/i.test(host)) return abweisen(req, res, 403, pfad, 'Unbekannter Host.');
+    if (req.headers['sec-fetch-site'] === 'cross-site') return abweisen(req, res, 403, pfad, 'Anfragen von fremden Seiten gehen hier nicht.');
+  }
+  if (aussen) {
     const zugang = pruefe(GEHEIMNIS, req, pfad, url.searchParams.get('k'));
     // Der NFC-Sticker der Demo zeigt auf /: weiter zur Demo-Wohnung, mit ihrem Schlüssel.
     // Der Worker leitet / und /gast schon selbst auf /w/<Demo> ohne k: dort den Schlüssel nachreichen. Verrät nichts, / gibt ihn ohnehin jedem.
@@ -583,11 +612,11 @@ async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void>
       res.writeHead(302, { ...kopf('text/plain; charset=utf-8'), location: `/w/${DEMO_WOHNUNG}?k=${token(GEHEIMNIS, `wohnung:${DEMO_WOHNUNG}`)}${demo ? '&demo=1' : ''}` });
       return void res.end();
     }
-    if (!zugang.ok) return sende(res, 403, 'Kein Zugang. Bitte den Link vom Sticker oder vom Team benutzen.', 'text/plain; charset=utf-8');
+    if (!zugang.ok) return abweisen(req, res, 403, pfad, 'Kein Zugang. Bitte den Link vom Sticker oder vom Team benutzen.');
     if (zugang.setze) res.setHeader('set-cookie', zugang.setze);
   }
 
-  const wer = absender(req);
+  const wer = absender(req, WORKER);
   const warte = wer && (req.method === 'POST' || pfad === '/api/handbuch') ? gebremst(wer, pfad) : 0;
   if (warte) {
     req.resume(); // Körper verwerfen, damit die Absage ankommt statt eines Verbindungsabbruchs
@@ -610,7 +639,7 @@ async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void>
     }
     return sende(res, 404, { fehler: 'Das gibt es nicht.' });
   }
-  if (req.method !== 'GET') return sende(res, 405, { fehler: 'Nur GET und POST.' });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return sende(res, 405, { fehler: 'Nur GET, HEAD und POST.' });
 
   if (pfad === '/api/stand') return sende(res, 200, teamStand(demo));
   if (pfad === '/api/playbook') return sende(res, 200, playbook());
@@ -650,6 +679,12 @@ async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void>
   sende(res, 200, readFileSync(join(WEB, name)), TYPEN[extname(name)] ?? 'application/octet-stream');
 }
 
+const SICHERHEIT_TXT = `Contact: https://github.com/kaang66/nevertwice/security/advisories/new
+Expires: 2027-11-29T00:00:00.000Z
+Policy: https://github.com/kaang66/nevertwice/blob/main/SECURITY.md
+Preferred-Languages: de, en
+`;
+
 const server = createServer((req, res) => {
   bediene(req, res).catch((e) => {
     const bekannt = e instanceof Regelverstoss;
@@ -658,6 +693,10 @@ const server = createServer((req, res) => {
     else res.end();
   });
 });
+// Gegen Slowloris: Wer Kopf oder Körper tröpfeln lässt, fliegt raus. Der Live-Strom ist eine Antwort, für ihn gilt das nicht.
+server.headersTimeout = 10_000;
+server.requestTimeout = 30_000;
+server.maxHeadersCount = 100;
 setInterval(() => zuhoerer.forEach((r) => r.write(': da\n\n')), 25_000).unref();
 
 spiegle();

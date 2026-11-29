@@ -1,6 +1,8 @@
 // Kleine Helfer für alle drei Seiten. ?demo=1 wandert an jede Anfrage und jeden Link mit.
 import DOMPurify from '/purify.js'; // DOMPurify 3.5.0 (Cure53), unverändert aus npm
 export const demo = new URLSearchParams(location.search).get('demo') === '1';
+// Der Schlüssel aus ?k= steckt nach dem Laden im Cookie. Aus Adresszeile und Verlauf nehmen, damit er nicht am Beamer oder im geteilten Link landet.
+if (new URLSearchParams(location.search).has('k')) { const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(history.state, '', u); }
 export const mit = (pfad) => (demo ? pfad + (pfad.includes('?') ? '&' : '?') + 'demo=1' : pfad);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // Baut ein Element ohne innerHTML: Texte landen als Textknoten, nie als HTML.

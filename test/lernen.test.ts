@@ -206,18 +206,18 @@ test('Korrektur: ein Fehlschlag macht unsicher, der zweite schickt die Regel in 
   assert.deepEqual([r.offen, r.fehlschlaege, r.status], [0, 1, 'aktiv']);
   await ticketLoesen(w.z, w.u, w.z.tickets.at(-1)!.id, 'Deniz', { art: 'einsatz', schritte: [], gastText: 'Die Technik kommt.' });
 
-  // Jetzt ist die Regel unsicher: Der Agent wendet sie nicht mehr allein an, ein Mensch gibt frei.
-  w.weiter(30);
-  await gastSchreibt(w.z, w.u, 'BB', 'Die Spülmaschine zeigt wieder E24');
+  // Ein zweites „nein“ aus derselben Buchung zählt nicht, darum der nächste Gast. Jetzt ist die Regel unsicher: Der Agent wendet sie nicht mehr allein an, ein Mensch gibt frei.
+  w.um('16:00', '2026-11-30');
+  await gastSchreibt(w.z, w.u, 'BA2', 'Die Spülmaschine zeigt wieder E24');
   const t = w.z.tickets.at(-1)!;
   assert.deepEqual(t.vorschlagRegelIds, [r.id]);
   assert.match(t.grund!, /Vertrauen reicht nicht/);
-  assert.match(w.agent('BB'), /nicht sicher genug/);
+  assert.match(w.agent('BA2'), /nicht sicher genug/);
   await regelFreigeben(w.z, w.u, t.id, r.id, 'Deniz');
   assert.equal(t.status, 'geloest');
-  const n = w.z.gespraeche.BB.nachrichten.findLast((x) => x.regelHinweis)!;
+  const n = w.z.gespraeche.BA2.nachrichten.findLast((x) => x.regelHinweis)!;
   assert.match(n.regelHinweis!, /freigegeben von Deniz$/);
-  await gastSchreibt(w.z, w.u, 'BB', 'nein, immer noch');
+  await gastSchreibt(w.z, w.u, 'BA2', 'nein, immer noch');
   assert.equal(r.fehlschlaege, 2);
   assert.equal(r.status, 'in_pruefung');
   assert.match(r.verlauf.at(-1)!.text, /automatisch zurück in die Prüfung/);
@@ -230,6 +230,21 @@ test('Korrektur: ein Fehlschlag macht unsicher, der zweite schickt die Regel in 
   gibFrei(w.z, w.u, r.id, 'Mara');
   assert.deepEqual([r.status, r.version, r.erfolge, r.fehlschlaege, r.vertrauen], ['aktiv', 2, 0, 0, 0.8]);
   assert.throws(() => gibFrei(w.z, w.u, r.id, 'Mara'), /nicht in Prüfung/);
+  w.ok();
+});
+
+test('Korrektur: zwei „nein“ aus derselben Buchung zählen als ein Fehlschlag', async () => {
+  const w = neueWelt();
+  const r = await lerne(w, 'BA', 'Die Spülmaschine zeigt E24');
+  await gastSchreibt(w.z, w.u, 'BB', 'Spülmaschine Fehler E24');
+  await gastSchreibt(w.z, w.u, 'BB', 'Nein, hilft nicht');
+  await ticketLoesen(w.z, w.u, w.z.tickets.at(-1)!.id, 'Deniz', { art: 'einsatz', schritte: [], gastText: 'Die Technik kommt.' });
+  w.weiter(30);
+  await gastSchreibt(w.z, w.u, 'BB', 'Die Spülmaschine zeigt wieder E24');
+  await regelFreigeben(w.z, w.u, w.z.tickets.at(-1)!.id, r.id, 'Deniz');
+  await gastSchreibt(w.z, w.u, 'BB', 'nein, immer noch');
+  assert.equal(w.z.faelle.filter((f) => f.buchungId === 'BB' && f.anwendungen.some((a) => a.regelId === r.id && a.ausgang === 'nicht_geholfen')).length, 2);
+  assert.deepEqual([r.fehlschlaege, r.status], [1, 'aktiv']);
   w.ok();
 });
 
