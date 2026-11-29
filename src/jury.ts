@@ -5,3 +5,11 @@ const GAST_AKTIONEN = /^\/api\/gast\/[^/]+(\/(nachricht|foto|panik|entwarnen|sch
 
 export const fuerGaeste = (pfad: string): boolean => /^\/w\/[^/]+$/.test(pfad) || GAST_AKTIONEN.test(pfad) || pfad === '/api/strom' || GAST_DATEIEN.has(pfad.slice(1)) || /^\/grundriss-[a-z0-9-]+\.svg$/.test(pfad);
 export const amRechner = (adresse: string | undefined): boolean => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(adresse ?? '');
+
+// Hinter Tunnel und Worker kommt alles von 127.0.0.1, der echte Absender steht in cf-connecting-ip. Den Header setzt nur Cloudflare, also gilt er nur von 127.0.0.1: Sonst schreibt ihn jedes Gerät im WLAN selbst.
+// undefined = direkt am Mac ohne Cloudflare: keine Bremse, und im Jury-Modus das Team.
+export const absender = (req: { headers: Record<string, string | string[] | undefined>; socket: { remoteAddress?: string } }): string | undefined => {
+  const cf = req.headers['cf-connecting-ip'];
+  if (!amRechner(req.socket.remoteAddress)) return req.socket.remoteAddress ?? '?';
+  return typeof cf === 'string' && cf ? cf : undefined;
+};

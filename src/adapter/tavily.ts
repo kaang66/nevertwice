@@ -1,4 +1,6 @@
 // Handbuch-Suche für Mitarbeiter. Ohne Key oder bei Fehler: ehrliche Demo-Treffer, keine erfundenen Links.
+import { deckel } from '../bremse.ts';
+
 export type Treffer = { titel: string; url: string; auszug: string };
 
 // Feste Einträge für den Demo-Modus, je einer für die zwei Tickets der Geschichte. Der erste passende gilt.
@@ -9,12 +11,13 @@ const DEMO: (Treffer & { wenn: RegExp })[] = [
 // Suchtreffer kommen als Markdown mit Überschriften und Leerzeilen. In der Team-Ansicht steht ein Absatz.
 const glatt = (text: string): string => text.replace(/[#*_`>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 
-export function tavily(o: { key?: string; fetch?: typeof fetch; timeoutMs?: number } = {}): { suche: (frage: string) => Promise<{ quelle: 'tavily' | 'demo'; treffer: Treffer[] }> } {
+export function tavily(o: { key?: string; fetch?: typeof fetch; timeoutMs?: number; proStunde?: number } = {}): { suche: (frage: string) => Promise<{ quelle: 'tavily' | 'demo'; treffer: Treffer[] }> } {
   const hole = o.fetch ?? fetch;
   const demo = (frage: string) => ({ quelle: 'demo' as const, treffer: DEMO.filter((d) => d.wenn.test(frage)).slice(0, 1).map(({ titel, url, auszug }) => ({ titel, url, auszug })) });
+  const frei = deckel(o.proStunde ?? 100); // jede Suche kostet: darüber die Demo-Treffer wie ohne Key
   return {
     async suche(frage) {
-      if (!o.key) return demo(frage);
+      if (!o.key || !frei()) return demo(frage);
       try {
         const r = await hole('https://api.tavily.com/search', {
           method: 'POST',

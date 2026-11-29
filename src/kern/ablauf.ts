@@ -97,6 +97,18 @@ async function schalte(z: Zustand, u: Umgebung, wohnung: Wohnung, geraet: Schalt
   return !schaltsperre(z, wohnung.id) && (await u.schalte(wohnung, geraet, aktion));
 }
 
+// Modelltext an Gäste bringt keine Links, Mail-Adressen oder (mit ZAHL) Zahlen mit, die im Eingang nicht standen.
+// So kommt weder aus einem Gasttext noch aus einer manipulierten Antwort eine Telefonnummer, ein Code oder ein Link in eine Regel.
+// Der Lookbehind lässt jeden Treffer nur am Wortanfang beginnen: sonst backtrackt das Muster bei langem Text ohne Leerzeichen quadratisch.
+export const LINK = /(?<![\p{L}\p{N}_.+-])(?:(?:https?:\/\/)?(?:[\p{L}\p{N}_-]+\.)+\p{L}{2,24}(?:\/[^\s"<>]*)?|[\p{L}\p{N}_.+-]+@[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+)/giu;
+export const ZAHL = /\p{Nd}+/gu;
+export function bringtNeues(ein: string[], aus: string[], muster: RegExp[]): boolean {
+  // Vollbreite zu ASCII, „。“ und „[.]“ zu einem Punkt: sonst schlüpft „pay-help．example“ an LINK vorbei.
+  const teile = (t: string[]) => muster.flatMap((m) => t.join('\n').normalize('NFKC').replace(/。|\[\.\]|\(\.\)/g, '.').toLowerCase().match(m) ?? []);
+  const da = new Set(teile(ein));
+  return teile(aus).some((x) => !da.has(x));
+}
+
 async function frageGemini(u: Umgebung, text: string) {
   try {
     return (await u.erkenne?.(text)) ?? null;
@@ -108,7 +120,8 @@ async function frageGemini(u: Umgebung, text: string) {
 // ---------- Gast schreibt ----------
 
 export async function gastSchreibt(z: Zustand, u: Umgebung, buchungId: string, roh: string): Promise<void> {
-  const text = String(roh ?? '').trim().slice(0, 1000);
+  // Unsichtbare Zeichen (Zero-Width, Richtungswechsel, CGJ, Variation Selector, Hangul Filler, Braille Blank) raus, Vollbreite zu normalen Buchstaben: sonst versteckt „G\u200Bas“ den Notfall vor den Wortlisten.
+  const text = String(roh ?? '').normalize('NFKC').replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/gu, '').trim().slice(0, 1000);
   if (!text) return;
   const buchung = gastBuchung(z, buchungId);
   const g = gespraech(z, buchungId);
@@ -464,7 +477,7 @@ export async function ticketLoesen(z: Zustand, u: Umgebung, ticketId: string, pe
   const name = mensch(person);
   const t = ticketVon(z, ticketId);
   if (tickets.erledigt(t)) throw new Regelverstoss(`Ticket ${ticketId} ist schon erledigt`);
-  const loesung: Loesung = { art: roh?.art === 'einsatz' ? 'einsatz' : 'anleitung', schritte: (Array.isArray(roh?.schritte) ? roh.schritte : []).map((s) => String(s).trim()).filter(Boolean), gastText: String(roh?.gastText ?? '').trim() };
+  const loesung: Loesung = { art: roh?.art === 'einsatz' ? 'einsatz' : 'anleitung', schritte: (Array.isArray(roh?.schritte) ? roh.schritte : []).map((s) => String(s).trim().slice(0, 1000)).filter(Boolean), gastText: String(roh?.gastText ?? '').trim().slice(0, 1000) };
   const offeneFaelle = t.fallIds.map((id) => fallVon(z, id)).filter((f) => f.status !== 'geschlossen');
   const gastDa = offeneFaelle.some((f) => !buchungVon(z, f.buchungId).ausgecheckt);
   if (gastDa && !loesung.gastText) throw new Regelverstoss('Bitte schreib dazu, was der Gast erfährt.');
@@ -504,7 +517,9 @@ export async function ticketLoesen(z: Zustand, u: Umgebung, ticketId: string, pe
   try {
     const sauber = await u.verallgemeinere?.({ fallText: fall.text, schritte: loesung.schritte, gastText: loesung.gastText });
     const schritte = Array.isArray(sauber?.schritte) ? sauber.schritte.filter((x) => typeof x === 'string' && x.trim()) : [];
-    if (typeof sauber?.gastText === 'string' && sauber.gastText.trim() && schritte.length) fuerRegel = { ...loesung, schritte, gastText: sauber.gastText };
+    // Der Fall kommt vom Gast und zählt nicht als Quelle: Was nur dort steht, darf nicht in die Regel für alle Gäste.
+    const treu = (t: string) => schritte.length === loesung.schritte.length && !bringtNeues([...loesung.schritte, loesung.gastText], [...schritte, t], [LINK, ZAHL]);
+    if (typeof sauber?.gastText === 'string' && sauber.gastText.trim() && schritte.length && treu(sauber.gastText)) fuerRegel = { ...loesung, schritte, gastText: sauber.gastText };
   } catch {
     // ohne Sprachmodell bleibt der Text des Mitarbeiters, nur ohne Namen
   }
@@ -680,7 +695,7 @@ export async function uebersetzeOffenes(z: Zustand, u: Umgebung): Promise<number
   let fertig = 0;
   for (const g of Object.values(z.gespraeche)) {
     if (!g.sprache || g.sprache === 'de') continue;
-    const offen = g.nachrichten.slice(-8).filter((n) => n.von !== 'gast' && !n.notfall && n.fremd?.sprache !== g.sprache);
+    const offen = g.nachrichten.slice(-8).filter((n) => n.von !== 'gast' && !n.notfall && n.fremd?.sprache !== g.sprache && n.fremdVerworfen !== g.sprache);
     if (!offen.length) continue;
     const texte = offen.flatMap((n) => [n.text, ...(n.schritte ?? [])]);
     let aus: string[] | null = null;
@@ -692,9 +707,14 @@ export async function uebersetzeOffenes(z: Zustand, u: Umgebung): Promise<number
     if (!Array.isArray(aus) || aus.length !== texte.length || !aus.every((t) => typeof t === 'string' && t.trim())) continue;
     let i = 0;
     for (const n of offen) {
-      const text = aus[i++].trim().slice(0, 2000);
-      const schritte = (n.schritte ?? []).map(() => aus![i++].trim().slice(0, 1000));
-      n.fremd = { sprache: g.sprache, text, ...(n.schritte ? { schritte } : {}) };
+      const ein = [n.text, ...(n.schritte ?? [])];
+      const teil = aus.slice(i, (i += ein.length)).map((t) => t.trim());
+      // Neuer Link: Diese Nachricht bleibt deutsch und wird nicht bei jedem POST neu angefragt.
+      if (bringtNeues(ein, teil, [LINK])) {
+        n.fremdVerworfen = g.sprache;
+        continue;
+      }
+      n.fremd = { sprache: g.sprache, text: teil[0].slice(0, 2000), ...(n.schritte ? { schritte: teil.slice(1).map((t) => t.slice(0, 1000)) } : {}) };
       fertig++;
     }
   }

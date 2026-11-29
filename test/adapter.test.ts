@@ -358,3 +358,47 @@ test('Vonage: sendet an die Nummer ohne Plus und liest Annahme und Absage', asyn
   const weg = vonage({ key: 'k', secret: 's', an: '49151', fetch: (async () => { throw new Error('kein Netz'); }) as typeof fetch });
   assert.deepEqual(await weg.sms('x'), { ok: false, grund: 'Vonage ist nicht erreichbar' });
 });
+
+// ---------- Kostendeckel ----------
+
+// Angriff: Ein Skript schreibt Gast-Nachrichten in viele Wohnungen, bis keine SMS mehr rausgeht, auch nicht die für einen Notfall.
+test('Kostendeckel: Notfall-SMS haben einen eigenen Topf, Gast-SMS zusätzlich eine Grenze je Wohnung', async () => {
+  const sms = attrappe(() => antwort({ messages: [{ status: '0' }] }));
+  const v = vonage({ key: 'k', secret: 's', an: '+49 170 1', fetch: sms.f, notfallProStunde: 1 });
+  for (let i = 0; i < 5; i++) assert.equal((await v.sms('WLAN', { wohnung: 'ka12-3' })).ok, true);
+  assert.deepEqual(await v.sms('WLAN', { wohnung: 'ka12-3' }), { ok: false, grund: 'Stundengrenze für SMS dieser Wohnung erreicht' });
+  assert.equal((await v.sms('WLAN', { wohnung: 'we41-2' })).ok, true, 'andere Wohnung unberührt');
+  for (let i = 0; i < 30; i++) await v.sms('WLAN', { wohnung: `w${i}` });
+  assert.equal((await v.sms('NOTFALL, Gas', { notfall: true, wohnung: 'ka12-3' })).ok, true, 'voller Gast-Topf, der Notfall geht trotzdem raus');
+  assert.deepEqual(await v.sms('NOTFALL, Gas', { notfall: true }), { ok: false, grund: 'Stundengrenze für Notfall-SMS erreicht' });
+  assert.equal(sms.aufrufe.length, 31);
+
+  const suche = attrappe(() => antwort({ results: [{ title: 'T', url: 'https://x', content: 'c' }] }));
+  const h = tavily({ key: 'k', fetch: suche.f, proStunde: 1 });
+  assert.equal((await h.suche('Vaillant F.28')).quelle, 'tavily');
+  assert.equal((await h.suche('Vaillant F.28')).quelle, 'demo', 'über dem Deckel die Demo-Treffer wie ohne Key');
+  assert.equal(suche.aufrufe.length, 1);
+});
+
+test('Kostendeckel: über der Stundengrenze ruft kein Adapter mehr den bezahlten Dienst, sondern verhält sich wie ohne Key', async () => {
+  const sms = attrappe(() => antwort({ messages: [{ status: '0' }] }));
+  const v = vonage({ key: 'k', secret: 's', an: '+49 170 1', fetch: sms.f, proStunde: 2 });
+  assert.deepEqual([(await v.sms('a')).ok, (await v.sms('b')).ok], [true, true]);
+  assert.deepEqual(await v.sms('c'), { ok: false, grund: 'Stundengrenze für SMS erreicht' });
+  assert.equal(sms.aufrufe.length, 2);
+  assert.equal((await v.sms('NOTFALL, Gas', { notfall: true })).ok, true, 'Gast-Tickets leeren den Notfall-Topf nicht');
+  assert.equal(sms.aufrufe.length, 3);
+
+  const ki = attrappe(() => geminiAntwort({ geraet: 'spuelmaschine', notfall: 'kein' }));
+  const g = gemini({ key: 'k', fetch: ki.f, proStunde: 1 });
+  assert.ok(await g.erkenne('Spülmaschine'));
+  assert.equal(await g.erkenne('Spülmaschine'), null, 'null: Die Wortlisten übernehmen');
+  assert.equal(ki.aufrufe.length, 1);
+
+  const ton = attrappe(() => ({ ok: true, body: new ReadableStream() }) as unknown as Response);
+  const s = gradium({ key: 'k', fetch: ton.f, proStunde: 1 });
+  assert.ok(await s.sprich('Hallo'));
+  assert.equal(await s.sprich('Hallo'), null, 'null: Die Seite spricht mit der Browser-Stimme');
+  assert.equal(await s.zugang('de'), null);
+  assert.equal(ton.aufrufe.length, 1);
+});

@@ -2,6 +2,7 @@
 // und dass ein abgelehnter Aufruf den Stand nicht anfasst. Eigener Port, eigene Zustandsdatei, kein Key, kein Netz.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { token } from '../src/zugang.ts';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -24,7 +25,7 @@ before(async () => {
   const port = await freierPort();
   basis = `http://127.0.0.1:${port}`;
   // Bewusst ohne die Umgebung des Rechners: kein Key, keine Steckdose, kein Jury-Modus.
-  kind = spawn(process.execPath, ['src/server.ts'], { env: { PATH: process.env.PATH, PORT: String(port), ZUSTAND_DATEI: datei, ARBIO_DATEN: 'daten/arbio-mock' }, stdio: 'ignore' });
+  kind = spawn(process.execPath, ['src/server.ts'], { env: { PATH: process.env.PATH, PORT: String(port), ZUSTAND_DATEI: datei, ARBIO_DATEN: 'daten/arbio-mock', ZUGANG_GEHEIMNIS: GEHEIMNIS }, stdio: 'ignore' });
   for (let i = 0; i < 100; i++) {
     if (await fetch(`${basis}/api/stand?demo=1`).then((r) => r.ok, () => false)) return;
     await new Promise((r) => setTimeout(r, 50));
@@ -234,4 +235,54 @@ test('Server: Belegung der Wohnungen und buchungId an den Fällen im Playbook', 
   assert.ok(p.faelle.length);
   for (const f of p.faelle) assert.ok(s.wohnungen.some((x: any) => x.id === f.wohnungId) && typeof f.buchungId === 'string' && f.buchungId, JSON.stringify(f));
   for (const f of s.faelle) assert.ok(f.buchungId && f.wohnungId, 'teamStand.faelle tragen buchungId schon über ...f');
+});
+
+// Von außen braucht es den Schlüssel (test/zugang.test.ts prüft das Schloss); hier geht es nur um die Bremse, also mit Team-Keks.
+const GEHEIMNIS = 'test-geheimnis';
+const aussen = (ip: string) => ({ 'cf-connecting-ip': ip, cookie: `nt_team=${token(GEHEIMNIS, 'team')}` });
+// Bremse gegen Skripte: Über den Tunnel trägt jede Anfrage cf-connecting-ip. Am Mac ohne diesen Header bremst nichts.
+test('Server: die 4. Panik in 10 Minuten bekommt 429, andere Wohnungen und der Mac selbst nicht', async () => {
+  const panik = (wohnung: string, ip?: string) => fetch(`${basis}/api/gast/${wohnung}/panik`, { method: 'POST', headers: ip ? aussen(ip) : {}, body: JSON.stringify({ art: 'wasser' }) });
+  for (let i = 0; i < 3; i++) assert.notEqual((await panik('ka12-3', '203.0.113.7')).status, 429);
+  const vierte = await panik('ka12-3', '203.0.113.7');
+  assert.equal(vierte.status, 429);
+  assert.match((await vierte.json()).fehler, /112/);
+  assert.ok(Number(vierte.headers.get('retry-after')) > 500);
+  assert.notEqual((await panik('we41-2', '203.0.113.7')).status, 429, 'andere Wohnung unberührt');
+  assert.notEqual((await panik('ka12-3')).status, 429, 'am Mac ohne Cloudflare keine Bremse');
+  const demo = await fetch(`${basis}/api/gast/ka12-3/panik?demo=1`, { method: 'POST', headers: aussen('203.0.113.7'), body: JSON.stringify({ art: 'wasser' }) });
+  assert.equal(demo.status, 429, 'auch im Demo-Modus: Er schreibt in den Stand, den das Team sieht');
+
+  // Dauerverbindungen: höchstens 20 je Absender.
+  const halt = new AbortController();
+  const strom = () => fetch(`${basis}/api/strom`, { headers: aussen('203.0.113.8'), signal: halt.signal });
+  const offen = await Promise.all(Array.from({ length: 20 }, strom));
+  assert.ok(offen.every((r) => r.status === 200));
+  const zuViel = await strom();
+  assert.equal(zuViel.status, 429);
+  assert.equal((await fetch(`${basis}/api/strom`, { headers: aussen('203.0.113.9'), signal: halt.signal })).status, 200);
+  halt.abort();
+  await gut('/api/zuruecksetzen', {});
+});
+
+// Angriff: Drei kaputte Panik-Meldungen eines Fremden dürfen den Knopf für den echten Gast nicht sperren.
+test('Server: kaputte Panik-Meldungen eines Absenders sperren den Notfall-Knopf nicht für andere', async () => {
+  const panik = (ip: string, art: string) => fetch(`${basis}/api/gast/ka12-3/panik`, { method: 'POST', headers: aussen(ip), body: JSON.stringify({ art }) });
+  for (let i = 0; i < 3; i++) assert.equal((await panik('203.0.113.70', 'quatsch')).status, 409);
+  assert.equal((await panik('203.0.113.70', 'feuer')).status, 429, 'der Angreifer sperrt nur sich selbst');
+  assert.equal((await panik('198.51.100.90', 'feuer')).status, 200, 'der echte Gast kommt durch');
+  assert.ok((await hole('/api/stand')).tickets.some((t: any) => t.art === 'notfall'), 'und das Team sieht den Notfall');
+  await gut('/api/zuruecksetzen', {});
+});
+
+// Angriff: Handbuch (Tavily) und Terminal (Gemini) kosten je Aufruf. Über den Tunnel höchstens 10 pro Minute je Absender.
+test('Server: Handbuch und Terminal sind über den Tunnel je Absender gebremst', async () => {
+  const handbuch = (ip: string) => fetch(`${basis}/api/handbuch?ticket=T-41`, { headers: aussen(ip) });
+  for (let i = 0; i < 10; i++) assert.notEqual((await handbuch('203.0.113.71')).status, 429);
+  assert.equal((await handbuch('203.0.113.71')).status, 429);
+  assert.notEqual((await handbuch('203.0.113.72')).status, 429, 'ein anderer Absender nicht');
+  const terminal = () => fetch(`${basis}/api/terminal?demo=1`, { method: 'POST', headers: aussen('203.0.113.73'), body: JSON.stringify({ person: 'Mara', text: 'hilfe' }) });
+  for (let i = 0; i < 10; i++) assert.notEqual((await terminal()).status, 429);
+  assert.equal((await terminal()).status, 429);
+  await gut('/api/zuruecksetzen', {});
 });

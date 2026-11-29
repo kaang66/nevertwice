@@ -1,5 +1,6 @@
 // Dünne HTTP-Schicht über dem Kern. Start: npm start, dann http://localhost:4180
 // Jede Änderung läuft einzeln (Warteschlange) und wird bei einem Fehler vollständig zurückgenommen.
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -14,7 +15,9 @@ import { shelly } from './adapter/shelly.ts';
 import { kennung, ladeZustand, speichereZustand } from './adapter/speicher.ts';
 import { tavily } from './adapter/tavily.ts';
 import { vonage } from './adapter/vonage.ts';
-import { amRechner, fuerGaeste } from './jury.ts';
+import { bremse } from './bremse.ts';
+import { absender } from './jury.ts';
+import { pruefe, token, vonAussen } from './zugang.ts';
 import { kopf } from './schutz.ts';
 import * as A from './kern/ablauf.ts';
 import { markeImFall, passung } from './kern/abgleich.ts';
@@ -44,6 +47,9 @@ const HOST = process.env.HOST ?? '127.0.0.1'; // fürs Handy im selben WLAN: HOS
 // npm run jury: Der Server hört im WLAN, aber fremde Geräte erreichen nur die Wohnungsseiten. Team, Playbook und Zurücksetzen bleiben am Rechner.
 const JURY = process.env.JURY === '1';
 const DATEI = process.env.ZUSTAND_DATEI ?? join(WURZEL, 'daten/zustand.json');
+// Schlüssel für den Zugang von außen (src/zugang.ts). Ohne festes Geheimnis gelten die Links nur bis zum Neustart.
+const GEHEIMNIS = process.env.ZUGANG_GEHEIMNIS || randomBytes(32).toString('base64url');
+const DEMO_WOHNUNG = process.env.GAST_DEMO_WOHNUNG ?? 'lindenhof-loft-31';
 // ---------- Außenwelt ----------
 
 const ki = process.env.GEMINI_API_KEY ? gemini({ key: process.env.GEMINI_API_KEY }) : null;
@@ -167,7 +173,7 @@ function benachrichtige(demo: boolean): void {
       continue;
     }
     sms[t.id] = { stand: 'unterwegs', um, text };
-    void funk.sms(text).then((r) => {
+    void funk.sms(text, { notfall: t.art === 'notfall', wohnung: t.umfang.wohnungIds[0] }).then((r) => {
       if (!sms[t.id]) return; // inzwischen zurückgesetzt
       sms[t.id] = { stand: r.ok ? 'gesendet' : 'fehler', um, text, grund: r.grund };
       melde();
@@ -525,6 +531,40 @@ async function frage(pfad: string, req: IncomingMessage, res: ServerResponse, de
   return false;
 }
 
+// ---------- Bremse gegen Skripte ----------
+// Wer der Absender ist, steht in src/jury.ts. Direkt am Mac ohne Cloudflare: keine Bremse, die Demo läuft frei.
+// Je Wohnung und Aktion, egal von wem: [Anzahl, Fenster in ms]. Gemessen an Gästen, die normal tippen.
+const GRENZEN: Record<string, [number, number]> = {
+  panik: [3, 600_000],
+  schalten: [10, 60_000],
+  nachricht: [20, 60_000],
+  foto: [5, 60_000],
+  vorlesen: [20, 60_000],
+  hoeren: [20, 60_000],
+  gesprochen: [20, 60_000],
+};
+const PRO_ABSENDER = 60; // alle POSTs und Handbuch-Suchen eines Absenders zusammen pro Minute
+const TEUER = new Set(['/api/handbuch', '/api/terminal']); // je Aufruf eine bezahlte Suche oder Gemini, ohne Grenze je Wohnung
+const STROEME_PRO_ABSENDER = 20;
+const zaehler = bremse();
+const stroeme = new Map<string, number>();
+
+// Gibt die Wartezeit in Sekunden zurück, 0 = darf. Auch im Demo-Modus: Er schreibt in denselben Stand, den das Team sieht.
+function gebremst(wer: string, pfad: string): number {
+  const proAbsender = zaehler(`absender:${wer}`, PRO_ABSENDER, 60_000);
+  if (proAbsender) return proAbsender;
+  if (TEUER.has(pfad)) return zaehler(`teuer:${wer}`, 10, 60_000);
+  const [, wohnungId, aktion] = /^\/api\/gast\/([^/]+)\/([a-z]+)$/.exec(pfad) ?? [];
+  if (!aktion || !GRENZEN[aktion]) return 0;
+  const wohnung = z.wohnungen.find((w) => w.id === wohnungId)?.id ?? '?'; // erfundene IDs teilen sich einen Eintrag, statt die Tabelle zu füllen
+  // Panik nur je Absender: Sonst sperren drei kaputte Anfragen den Knopf für den echten Gast. Die Kosten deckelt der Notfall-Topf der SMS.
+  return zaehler(`${wohnung}:${aktion}${aktion === 'panik' ? `:${wer}` : ''}`, ...GRENZEN[aktion]);
+}
+
+function zuViel(res: ServerResponse, sekunden: number, fehler: string): void {
+  res.setHeader('retry-after', String(sekunden));
+  sende(res, 429, { fehler });
+}
 
 async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://x');
@@ -535,7 +575,24 @@ async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void>
     return sende(res, 400, 'Diese Adresse ist kaputt.', 'text/plain; charset=utf-8'); // %E0 und Co.: Fehler des Aufrufers, kein Serverfehler
   }
   const demo = url.searchParams.get('demo') === '1';
-  if (JURY && !amRechner(req.socket.remoteAddress) && !fuerGaeste(pfad)) return sende(res, 403, 'Diese Seite ist nur am Rechner des Teams erreichbar.', 'text/plain; charset=utf-8');
+  if (vonAussen(req, JURY)) {
+    const zugang = pruefe(GEHEIMNIS, req, pfad, url.searchParams.get('k'));
+    // Der NFC-Sticker der Demo zeigt auf /: weiter zur Demo-Wohnung, mit ihrem Schlüssel.
+    // Der Worker leitet / und /gast schon selbst auf /w/<Demo> ohne k: dort den Schlüssel nachreichen. Verrät nichts, / gibt ihn ohnehin jedem.
+    if (req.method === 'GET' && !zugang.team && (pfad === '/' || pfad === '/gast' || (pfad === `/w/${DEMO_WOHNUNG}` && !zugang.ok))) {
+      res.writeHead(302, { ...kopf('text/plain; charset=utf-8'), location: `/w/${DEMO_WOHNUNG}?k=${token(GEHEIMNIS, `wohnung:${DEMO_WOHNUNG}`)}${demo ? '&demo=1' : ''}` });
+      return void res.end();
+    }
+    if (!zugang.ok) return sende(res, 403, 'Kein Zugang. Bitte den Link vom Sticker oder vom Team benutzen.', 'text/plain; charset=utf-8');
+    if (zugang.setze) res.setHeader('set-cookie', zugang.setze);
+  }
+
+  const wer = absender(req);
+  const warte = wer && (req.method === 'POST' || pfad === '/api/handbuch') ? gebremst(wer, pfad) : 0;
+  if (warte) {
+    req.resume(); // Körper verwerfen, damit die Absage ankommt statt eines Verbindungsabbruchs
+    return zuViel(res, warte, pfad.endsWith('/panik') ? 'Der Notfall-Knopf wurde hier gerade mehrmals gedrückt. Bei Gefahr bitte sofort 112 anrufen.' : `Das war gerade zu oft. Bitte in ${warte} Sekunden noch einmal.`);
+  }
 
   if (req.method === 'POST') {
     if (await frage(pfad, req, res, demo)) return;
@@ -569,6 +626,16 @@ async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void>
     return sende(res, 200, { frage, ...(await (demo ? handbuchDemo : handbuch).suche(frage)) });
   }
   if (pfad === '/api/strom') {
+    const offen = wer ? (stroeme.get(wer) ?? 0) : 0;
+    if (wer && offen >= STROEME_PRO_ABSENDER) return zuViel(res, 30, 'Zu viele offene Verbindungen von diesem Gerät.');
+    if (wer) {
+      stroeme.set(wer, offen + 1);
+      req.on('close', () => {
+        const rest = (stroeme.get(wer) ?? 1) - 1;
+        if (rest > 0) stroeme.set(wer, rest);
+        else stroeme.delete(wer);
+      });
+    }
     res.writeHead(200, { ...kopf('text/event-stream'), connection: 'keep-alive' });
     res.write(`data: ${version}\n\n`);
     zuhoerer.add(res);
@@ -609,6 +676,9 @@ server.listen(PORT, HOST, () => {
   Zählung:   ${lager.echt ? 'ClickHouse' : 'aus dem eigenen Stand (kein CLICKHOUSE_URL und CLICKHOUSE_PASSWORD)'}
   SMS:       ${funk.echt ? 'Vonage, bei jedem neuen Ticket' : 'Attrappe (VONAGE_API_KEY, VONAGE_API_SECRET und VONAGE_AN fehlen)'}
   Handy:     ${HOST === '0.0.0.0' && lan ? `http://${lan}:${PORT}/` : 'HOST=0.0.0.0 npm start, dann die Adresse des Macs im WLAN'}${
-    JURY ? `\n  Jury:      Fremde Geräte erreichen nur die Wohnungsseiten. Team und Playbook bleiben an diesem Rechner.${z.wohnungen.map((w) => `\n             ${w.name}: http://${lan ?? 'ADRESSE-DES-MACS'}:${PORT}/w/${w.id}`).join('')}` : ''
-  }`);
+    JURY ? `\n  Jury:      Fremde Geräte erreichen nur die Wohnungsseiten, mit Schlüssel. Team und Playbook ohne Schlüssel nur an diesem Rechner.` : ''
+  }
+  Von außen (Cloudflare oder Jury-WLAN), Pfade hinter die öffentliche Adresse hängen${JURY ? ` an http://${lan ?? 'ADRESSE-DES-MACS'}:${PORT}` : ''}:${process.env.ZUGANG_GEHEIMNIS ? '' : '\n  WARNUNG:   kein ZUGANG_GEHEIMNIS gesetzt, zufälliges erzeugt. Diese Links gelten nur bis zum Neustart.'}
+  Team:      /team?k=${token(GEHEIMNIS, 'team')}
+  Sticker:   / leitet weiter zu ${DEMO_WOHNUNG}${z.wohnungen.map((w) => `\n  ${w.name}: /w/${w.id}?k=${token(GEHEIMNIS, `wohnung:${w.id}`)}`).join('')}`);
 });

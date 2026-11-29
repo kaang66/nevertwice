@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { amRechner, fuerGaeste } from '../src/jury.ts';
+import { absender, amRechner, fuerGaeste } from '../src/jury.ts';
 
 test('Jury-Modus: Wohnungsseite und ihre Aufrufe sind offen, alles andere bleibt am Rechner', () => {
   for (const pfad of ['/w/ka12-3', '/api/gast/ka12-3', '/api/gast/ka12-3/nachricht', '/api/gast/ka12-3/schalten', '/api/gast/ka12-3/sprache', '/api/gast/ka12-3/panik', '/api/gast/ka12-3/entwarnen', '/api/gast/ka12-3/foto', '/api/gast/we41-2/vorlesen', '/api/gast/we41-2/gesprochen', '/api/gast/we41-2/hoeren', '/api/strom', '/gast.js', '/gast.css', '/gemeinsam.js', '/purify.js', '/grundriss-lindenhof-loft-31.svg', '/stil.css', '/beispiel-f28.svg']) {
@@ -30,4 +30,13 @@ test('Jury-Modus: Jede Gast-Aktion des Servers ist für fremde Geräte offen', (
   const aktionen = [...server.matchAll(/\^\\\/api\\\/gast\\\/\(\[\^\/\]\+\)\\\/([a-z]+)\$/g)].map((m) => m[1]);
   assert.ok(aktionen.includes('entwarnen') && aktionen.length >= 7, aktionen.join());
   for (const a of aktionen) assert.ok(fuerGaeste(`/api/gast/ka12-3/${a}`), `${a} fehlt in der Liste für Gäste`);
+});
+
+// Angriff: Ein Gerät im WLAN schreibt cf-connecting-ip selbst, um die Grenzen je Absender zu umgehen oder als Tunnel durchzugehen.
+test('Absender: cf-connecting-ip gilt nur vom Tunnel auf diesem Rechner, sonst zählt die echte Adresse', () => {
+  const anfrage = (adresse: string, cf?: string) => ({ headers: cf ? { 'cf-connecting-ip': cf } : {}, socket: { remoteAddress: adresse } });
+  assert.equal(absender(anfrage('127.0.0.1', '203.0.113.7')), '203.0.113.7');
+  assert.equal(absender(anfrage('::1')), undefined, 'am Mac ohne Cloudflare: das Team');
+  assert.equal(absender(anfrage('192.168.178.23', '10.9.9.1')), '192.168.178.23');
+  assert.equal(absender(anfrage('192.168.178.23')), '192.168.178.23');
 });

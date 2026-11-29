@@ -10,6 +10,8 @@ export function norm(text: string): string {
     .replace(/ö/g, 'oe')
     .replace(/ü/g, 'ue')
     .replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '') // nach den Umlauten: übrige Akzente und kombinierende Zeichen fallen weg, statt das Wort zu zerreißen
     .replace(/[^a-z0-9\s-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
