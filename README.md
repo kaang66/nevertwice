@@ -6,6 +6,8 @@ A guest in a holiday flat taps an NFC sticker and gets a page for exactly this f
 
 Partner tech: **Google Gemini** (understanding messages and photos), **Tavily** (manufacturer manuals), **Gradium** (speech in and out), **ClickHouse** (how often each problem comes up), **Aikido** (Zen runtime firewall, repo and domain scans).
 
+**Video (2 min):** https://youtu.be/wabQ53Qorkg
+
 ![Stage view: two guest phones next to the team view](bilder/1-buehne.png)
 
 Jede Panne wird nur einmal von Hand gelöst. Ein Gast meldet etwas, das der Agent nicht kennt. Jemand aus dem Team löst es einmal. Nach einem Klick gilt die Lösung als Regel, und die nächste Wohnung löst denselben Fall allein. Die weitere Doku ist auf Deutsch.
