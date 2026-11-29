@@ -1,6 +1,14 @@
 # NeverTwice
 
-Jede Panne wird nur einmal von Hand gelöst. Demo für den Arbio-Track (Big Berlin Hack). Ein Gast meldet etwas, das der Agent nicht kennt. Jemand aus dem Team löst es einmal. Nach einem Klick gilt die Lösung als Regel, und die nächste Wohnung löst denselben Fall allein.
+**Teach me once, never twice.** Arbio track, Big Berlin Hack 2026.
+
+A guest in a holiday flat taps an NFC sticker and gets a page for exactly this flat and booking: an assistant, light, router and heating controls, and a red emergency button. When the assistant doesn't know a problem, it says so and opens a ticket. Someone on the team solves it once, and one click turns that solution into a checked rule. The next flat with the same problem gets the answer on its own, but only where the rule really applies. Covers all three levels of the track: the guest gets help without a person, the team gets live suggestions while taking over a chat, and a ticket system tracks scope, teams and changes on its own.
+
+Partner tech: **Google Gemini** (understanding messages and photos), **Tavily** (manufacturer manuals), **Gradium** (speech in and out), **ClickHouse** (how often each problem comes up), **Aikido** (Zen runtime firewall, repo and domain scans).
+
+![Stage view: two guest phones next to the team view](bilder/1-buehne.png)
+
+Jede Panne wird nur einmal von Hand gelöst. Ein Gast meldet etwas, das der Agent nicht kennt. Jemand aus dem Team löst es einmal. Nach einem Klick gilt die Lösung als Regel, und die nächste Wohnung löst denselben Fall allein. Die weitere Doku ist auf Deutsch.
 
 ## Starten
 
@@ -8,7 +16,7 @@ Jede Panne wird nur einmal von Hand gelöst. Demo für den Arbio-Track (Big Berl
 npm start
 ```
 
-Vorher einmal `npm install`. Das holt ein einziges Paket, Aikido Zen (siehe Sicherheit). Dann `http://localhost:4180` öffnen. Braucht Node 26.
+Vorher einmal `npm install`. Das holt ein einziges Paket, Aikido Zen (siehe Sicherheit). Dann `http://localhost:4180` öffnen. Braucht Node ab 23.6.
 
 - `http://localhost:4180/?demo=1` läuft ohne Netz und ohne Key, mit festen Antworten. Das ist die sichere Variante für die Bühne.
 - `/buehne` zeigt zwei Gast-Handys und daneben wahlweise Team-Ansicht, "Beide Seiten" oder Playbook.
@@ -19,9 +27,9 @@ Vorher einmal `npm install`. Das holt ein einziges Paket, Aikido Zen (siehe Sich
 - Für die Jury: `npm run jury`. Der Server hört dann im WLAN und schreibt die Adresse jeder Wohnungsseite ins Terminal. Fremde Handys erreichen nur `/w/<wohnung>`, alles andere bleibt an diesem Rechner (`src/jury.ts`).
 - Fürs eigene Handy im WLAN: `HOST=0.0.0.0 npm start`. Auch dann braucht jedes Gerät außer dem Mac einen Schlüssel-Link (stehen beim Start in der Konsole).
 
-Tests: `npm test` (306 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
+Tests: `npm test` (310 Tests). Großer Zufallslauf: `SAAT=20000 node --test test/zufall.test.ts`.
 
-Bilder vom Stand der Nacht liegen in `bilder/` (Bühne, Team, Playbook, Gastseite, Ticket von beiden Seiten).
+Bilder liegen in `bilder/` (Bühne, Team, Playbook, Gastseite, Ticket von beiden Seiten).
 
 ## Die Geschichte in der Demo
 
@@ -36,7 +44,7 @@ Die Wohnungen, Buchungen und Gäste kommen aus Arbios Datenpaket (`daten/arbio`,
 7. "Licht an" und "Router neu starten" schalten die Steckdose (Shelly oder Attrappe).
 8. "Es riecht nach Gas" trifft eine feste Notfallregel. Die wird nie gelernt und nie überschrieben.
 
-Dazu seit der Nacht zum 28.11.:
+Dazu:
 
 9. Terminal in der Team-Ansicht: "Bei WLAN-Problemen in Kanalblick immer zuerst Router neu starten". Daraus wird ein Vorschlag mit Prüfung und Rückblick, aktiv erst nach "Regel bestätigen". Fragen wie "Warum hast du in Lindenhof Studio 11 so entschieden?" beantwortet der Agent aus dem Protokoll.
 10. Playbook: Regel öffnen, "Von Hand ändern". Schon beim Tippen steht da, was sich ändert, ob es eine Dublette oder einen Widerspruch gibt und auf welche alten Fälle die Regel gepasst hätte. Speichern legt Version 2 an. Die vier Notfallregeln sind gesperrt.
@@ -146,7 +154,7 @@ Was Aikido gefunden hat und was daraus wurde:
 | Befund | Wo | Was wir gemacht haben |
 |---|---|---|
 | XSS über `innerHTML` | Startseite, Bühne | Beide bauen ihr HTML jetzt mit `el()` aus Elementen und Textknoten, ganz ohne `innerHTML`. |
-| XSS über `innerHTML` | `setze()` in `web/gemeinsam.js`, Grundriss | Alles HTML läuft durch DOMPurify (3.5.0, unverändert in `web/purify.js`), auch wenn die Teile schon mit `esc()` entschärft sind. Geprüft auf allen Seiten: Der Filter schneidet nichts Gewolltes weg. |
+| XSS über `innerHTML` | `setze()` in `web/gemeinsam.js`, Grundriss | Alles HTML, in dem Daten stecken, läuft durch DOMPurify (3.5.0, unverändert in `web/purify.js`), auch wenn die Teile schon mit `esc()` entschärft sind. Geprüft auf allen Seiten: Der Filter schneidet nichts Gewolltes weg. |
 | SSRF beim Laden des Grundrisses | `web/team-grundriss.js` | Geladen wird nur noch ein Plan aus der festen Liste `PLAENE`. |
 | Dateipfad aus Daten | `design/nfc/quelle/bauen.py` | Die Wohnungs-ID muss aus Buchstaben, Ziffern und Bindestrich bestehen, sonst bricht das Skript ab. |
 | Fehlendes Lockfile | Repo | `package-lock.json` liegt bei, damit der Abhängigkeits-Check läuft. |
@@ -163,7 +171,7 @@ Was sonst noch schützt:
 - Aikido Zen läuft im Server (`-r @aikidosec/firewall/instrument`, `AIKIDO_BLOCK=true`). Es hält zur Laufzeit Path Traversal, Shell- und SQL-Injection und SSRF an Dateisystem, Prozessen und ausgehenden Aufrufen an. Den JSON-Körper liest Zen bei rohem `node:http` nicht und bremst nichts, das machen die Allowlists im Code und `src/bremse.ts`. Gegenprobe mit einem absichtlich verwundbaren Server gleicher Bauart: Ohne Zen kam `/etc/passwd` heraus, mit Zen antwortete er „Zen has blocked a path traversal attack“.
 - Jede Antwort trägt Sicherheits-Header (`src/schutz.ts`). HTML bekommt eine strenge Content-Security-Policy: Skripte nur vom eigenen Server oder als genau die eingebetteten Blöcke der Seite, per SHA-256 festgelegt. Stil nur aus den eigenen .css-Dateien, kein Inline-CSS. Keine fremden Quellen, kein Einbetten auf fremden Seiten. Getestet in `test/schutz.test.ts`, im Browser ohne einen einzigen CSP-Verstoß.
 - Keys nur über `.env` oder die Umgebung, nie im Repo. Die ganze Git-Historie ist zusätzlich mit gitleaks geprüft.
-- Jeder Push läuft durch GitHub Actions (`.github/workflows/pruefen.yml`): alle Tests und gitleaks über die ganze Historie. Actions per Commit-SHA festgenagelt, nur Leserechte.
+- Jeder Push läuft durch GitHub Actions (`.github/workflows/pruefen.yml`): alle Tests und gitleaks über die neuen Commits. Einmal pro Woche und auf Knopfdruck prüft gitleaks die ganze Historie. Actions per Commit-SHA festgenagelt, nur Leserechte.
 - Jury-Modus (`npm run jury`): Fremde Geräte im WLAN erreichen nur die Wohnungsseite und was sie braucht (`src/jury.ts`).
 - Zugang von außen (`src/zugang.ts`): Hinter Tunnel und Worker sieht der Server jede Anfrage als `127.0.0.1`. Hat sie den Header `cf-connecting-ip` oder `cf-ray` (oder kommt sie von einem anderen Gerät als dem Mac), gilt sie als außen. Dann öffnet `/team?k=<Team-Schlüssel>` einmal den Team-Bereich, danach reicht ein Cookie (HttpOnly, SameSite=Strict, über HTTPS `__Host-` und Secure; `?k=` verschwindet sofort aus der Adresszeile). Eine Wohnung öffnet nur `/w/<id>?k=<Schlüssel dieser Wohnung>`, das Cookie gilt dann für genau ihre Gast-Aufrufe. Schlüssel sind HMAC-SHA256 aus `ZUGANG_GEHEIMNIS`, verglichen in konstanter Zeit. Ohne Schlüssel: 403. `/`, `/gast` und `/w/<Demo-Wohnung>` ohne Schlüssel leiten von außen auf die Demo-Wohnung mit ihrem Schlüssel weiter (der NFC-Sticker, auch wenn der Worker schon selbst weiterleitet). Die Links stehen beim Start in der Konsole. Am Rechner selbst ändert sich nichts, außer: Host muss `localhost` oder eine IP sein und seitenfremde Anfragen (`Sec-Fetch-Site: cross-site`) werden abgewiesen, gegen DNS-Rebinding und CSRF. Getestet in `test/zugang.test.ts`.
 - Eingaben haben feste Höchstlängen. Was zu lang ist, wird abgelehnt.
@@ -174,7 +182,7 @@ Bremsen gegen Missbrauch (`src/bremse.ts`): Ein Skript soll weder SMS noch Gemin
 
 ## Einrichten
 
-1. Node 26 (ab 23.6 läuft es), dann `npm install`. Einziges Paket ist Aikido Zen.
+1. Node ab 23.6, dann `npm install`. Einziges Paket ist Aikido Zen.
 2. Für die Partner eine Datei `.env` neben `package.json` anlegen. Sie steht in `.gitignore`. Nur die Zeilen, für die es einen Zugang gibt:
 
 ```

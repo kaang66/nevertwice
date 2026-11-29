@@ -110,3 +110,24 @@ test('Von außen: / und /gast leiten zur Demo-Wohnung weiter, mit ihrem Schlüss
 test('Am Rechner, ohne Cloudflare-Header, bleibt alles offen', async () => {
   for (const pfad of ['/', '/team', '/api/stand', '/w/ka12-3', '/api/gast/ka12-3']) assert.equal((await fetch(`${basis}${pfad}?demo=1`)).status, 200, pfad);
 });
+
+// Nachprüfung 29.11.: Ein HEAD auf den Sticker-Link muss dasselbe sagen wie GET, sonst sieht `curl -I` ein 403.
+test('Von außen: HEAD auf / leitet wie GET weiter', async () => {
+  const r = await fetch(`${basis}/?demo=1`, { method: 'HEAD', redirect: 'manual', headers: { 'cf-connecting-ip': '203.0.113.7' } });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), `/w/ka12-3?k=${token(GEHEIM, 'wohnung:ka12-3')}&demo=1`);
+});
+
+// Eine Seite auf einem anderen Port desselben Rechners gilt für den Browser als same-site. Origin muss trotzdem passen.
+test('Am Rechner: POST mit fremdem Origin ist zu, mit eigenem Origin offen', async () => {
+  const post = (origin: string) => fetch(`${basis}/api/gast/ka12-3/nachricht?demo=1`, { method: 'POST', headers: { origin, 'sec-fetch-site': 'same-site' }, body: '{"text":"Hallo"}' });
+  assert.equal((await post('http://127.0.0.1:1')).status, 403);
+  assert.equal((await post('http://evil.example')).status, 403);
+  assert.equal((await post(basis)).status, 200);
+});
+
+// Ein Objekt statt Text darf keinen 500er auslösen.
+test('Am Rechner: Objekt mit kaputtem toString als Text gibt eine saubere Absage', async () => {
+  const r = await fetch(`${basis}/api/gast/ka12-3/nachricht?demo=1`, { method: 'POST', body: '{"text":{"toString":1}}' });
+  assert.notEqual(r.status, 500);
+});

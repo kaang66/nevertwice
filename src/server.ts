@@ -419,7 +419,7 @@ async function liesRoh(req: IncomingMessage, max: number): Promise<Buffer> {
   for await (const stueck of req) {
     laenge += stueck.length;
     if (laenge <= max) stuecke.push(stueck);
-    else if (laenge > max * 20) throw new Regelverstoss('Die Eingabe ist zu lang.'); // shortcut: ab dem Zwanzigfachen wird doch aufgelegt, reicht für die Demo
+    else if (laenge > max * 2) throw new Regelverstoss('Die Eingabe ist zu lang.'); // ab dem Doppelten wird aufgelegt, damit niemand den Server mit Megabytes beschäftigt
   }
   if (laenge > max) throw new Regelverstoss('Die Eingabe ist zu lang.');
   return Buffer.concat(stuecke);
@@ -441,9 +441,12 @@ const buchungIn = (wohnungId: string, u: Umgebung) => {
   return b;
 };
 
+// Nur Text oder Zahl wird Text. Ein Objekt mit kaputtem toString darf keinen 500er auslösen.
+const txt = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
+
 type Anfrage = { p: string[]; k: any; demo: boolean; u: Umgebung };
 const POST: [RegExp, (a: Anfrage) => unknown, number?][] = [
-  [/^\/api\/gast\/([^/]+)\/nachricht$/, ({ p, k, u }) => A.gastSchreibt(z, u, buchungIn(p[0], u).id, String(k.text ?? ''))],
+  [/^\/api\/gast\/([^/]+)\/nachricht$/, ({ p, k, u }) => A.gastSchreibt(z, u, buchungIn(p[0], u).id, txt(k.text))],
   [/^\/api\/gast\/([^/]+)\/foto$/, ({ p, k, u }) => A.gastFoto(z, u, buchungIn(p[0], u).id, k), 6_000_000],
   [/^\/api\/gast\/([^/]+)\/panik$/, ({ p, k, u }) => A.gastPanik(z, u, buchungIn(p[0], u).id, k.art)],
   [/^\/api\/gast\/([^/]+)\/entwarnen$/, ({ p, u }) => A.gastEntwarnt(z, u, buchungIn(p[0], u).id)],
@@ -451,13 +454,13 @@ const POST: [RegExp, (a: Anfrage) => unknown, number?][] = [
   [/^\/api\/gast\/([^/]+)\/schalten$/, ({ p, k, u }) => A.gastSchaltet(z, u, buchungIn(p[0], u).id, k.aktion)],
   [/^\/api\/gespraech\/([^/]+)\/uebernehmen$/, ({ p, k, u }) => A.gespraechUebernehmen(z, u, p[0], k.person)],
   [/^\/api\/gespraech\/([^/]+)\/zurueckgeben$/, ({ p, k, u }) => A.gespraechZurueckgeben(z, u, p[0], k.person)],
-  [/^\/api\/gespraech\/([^/]+)\/schreiben$/, ({ p, k, u }) => A.teamSchreibt(z, u, p[0], k.person, String(k.text ?? ''))],
-  [/^\/api\/terminal$/, ({ k, u }) => terminal(z, u, k.person, String(k.text ?? ''))],
+  [/^\/api\/gespraech\/([^/]+)\/schreiben$/, ({ p, k, u }) => A.teamSchreibt(z, u, p[0], k.person, txt(k.text))],
+  [/^\/api\/terminal$/, ({ k, u }) => terminal(z, u, k.person, txt(k.text))],
   [/^\/api\/regel\/([^/]+)\/aendern$/, ({ p, k, u }) => L.aendereRegel(z, u, p[0], k.entwurf, k.person)],
   [/^\/api\/ticket\/([^/]+)\/uebernehmen$/, ({ p, k, u }) => T.uebernehmen(z, u, p[0], k.person)],
   [/^\/api\/ticket\/([^/]+)\/zurueckgeben$/, ({ p, k, u }) => T.zurueckgeben(z, u, p[0], k.person)],
   [/^\/api\/ticket\/([^/]+)\/loesen$/, ({ p, k, u }) => A.ticketLoesen(z, u, p[0], k.person, k)],
-  [/^\/api\/ticket\/([^/]+)\/freigeben$/, ({ p, k, u }) => A.regelFreigeben(z, u, p[0], String(k.regelId), k.person)],
+  [/^\/api\/ticket\/([^/]+)\/freigeben$/, ({ p, k, u }) => A.regelFreigeben(z, u, p[0], txt(k.regelId), k.person)],
   [/^\/api\/ticket\/([^/]+)\/team$/, ({ p, k, u }) => A.teamWechsel(z, u, p[0], k.team, k.person)],
   [/^\/api\/ticket\/([^/]+)\/wartung$/, ({ p, k, u }) => W.leiteWeiter(z, u, p[0], k.person)],
   [/^\/api\/ticket\/([^/]+)\/verwerfen$/, ({ p, k, u }) => A.ticketVerwerfen(z, u, p[0], k.person, k.grund)],
@@ -467,9 +470,9 @@ const POST: [RegExp, (a: Anfrage) => unknown, number?][] = [
   [/^\/api\/vorschlag\/([^/]+)\/ablehnen$/, ({ p, k, u }) => L.lehneAb(z, u, p[0], k.person)],
   [/^\/api\/regel\/([^/]+)\/freigeben$/, ({ p, k, u }) => L.gibFrei(z, u, p[0], k.person)],
   [/^\/api\/regel\/([^/]+)\/stilllegen$/, ({ p, k, u }) => L.legeStill(z, u, p[0], k.person)],
-  [/^\/api\/ereignis\/checkout$/, async ({ k, u }) => ((await A.gastCheckout(z, u, String(k.buchungId))).length ? undefined : UNVERAENDERT)], // war schon ausgecheckt: nichts passiert
+  [/^\/api\/ereignis\/checkout$/, async ({ k, u }) => ((await A.gastCheckout(z, u, txt(k.buchungId))).length ? undefined : UNVERAENDERT)], // war schon ausgecheckt: nichts passiert
   [/^\/api\/ereignis\/reinigung$/, ({ k, u }) => {
-    if (!A.reinigungFertig(z, u, wohnungVon(z, String(k.wohnungId)).id)) throw new Regelverstoss('In dieser Wohnung läuft gerade keine Reinigung.');
+    if (!A.reinigungFertig(z, u, wohnungVon(z, txt(k.wohnungId)).id)) throw new Regelverstoss('In dieser Wohnung läuft gerade keine Reinigung.');
   }],
   [/^\/api\/zuruecksetzen$/, () => {
     z = neuerZustand(stamm, new Date());
@@ -536,6 +539,7 @@ async function frage(pfad: string, req: IncomingMessage, res: ServerResponse, de
 // Je Wohnung und Aktion, egal von wem: [Anzahl, Fenster in ms]. Gemessen an Gästen, die normal tippen.
 const GRENZEN: Record<string, [number, number]> = {
   panik: [3, 600_000],
+  entwarnen: [3, 600_000],
   schalten: [10, 60_000],
   nachricht: [20, 60_000],
   foto: [5, 60_000],
@@ -561,7 +565,7 @@ function gebremst(wer: string, pfad: string): number {
   // Panik nur je Absender: Sonst sperren drei kaputte Anfragen den Knopf für den echten Gast. Die Kosten deckelt der Notfall-Topf der SMS.
   // Nachricht und Foto rufen Gemini: je Wohnung höchstens 150 pro Stunde, damit eine Wohnung den gemeinsamen Gemini-Deckel nie allein leert.
   if ((aktion === 'nachricht' || aktion === 'foto') && zaehler(`stunde:${wohnung}`, 150, 3_600_000)) return zaehler(`stunde:${wohnung}`, 150, 3_600_000);
-  return zaehler(`${wohnung}:${aktion}${aktion === 'panik' ? `:${wer}` : ''}`, ...GRENZEN[aktion]);
+  return zaehler(`${wohnung}:${aktion}${aktion === 'panik' || aktion === 'entwarnen' ? `:${wer}` : ''}`, ...GRENZEN[aktion]);
 }
 
 // Abgewiesenes ins Log, damit ein Angriff während der Demo sichtbar ist. Ohne Query und Cookie: Dort stehen Schlüssel.
@@ -603,12 +607,15 @@ async function bediene(req: IncomingMessage, res: ServerResponse): Promise<void>
     const host = /^(?:\[[0-9a-f:.]+\]|[^:]+)/i.exec(req.headers.host ?? '')?.[0] ?? '';
     if (!/^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:.]+\])$/i.test(host)) return abweisen(req, res, 403, pfad, 'Unbekannter Host.');
     if (req.headers['sec-fetch-site'] === 'cross-site') return abweisen(req, res, 403, pfad, 'Anfragen von fremden Seiten gehen hier nicht.');
+    // Auch eine Seite auf einem anderen Port desselben Rechners ist fremd: Origin muss genau dieser Host sein.
+    const origin = req.headers.origin;
+    if (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}`) return abweisen(req, res, 403, pfad, 'Anfragen von fremden Seiten gehen hier nicht.');
   }
   if (aussen) {
     const zugang = pruefe(GEHEIMNIS, req, pfad, url.searchParams.get('k'));
     // Der NFC-Sticker der Demo zeigt auf /: weiter zur Demo-Wohnung, mit ihrem Schlüssel.
     // Der Worker leitet / und /gast schon selbst auf /w/<Demo> ohne k: dort den Schlüssel nachreichen. Verrät nichts, / gibt ihn ohnehin jedem.
-    if (req.method === 'GET' && !zugang.team && (pfad === '/' || pfad === '/gast' || (pfad === `/w/${DEMO_WOHNUNG}` && !zugang.ok))) {
+    if ((req.method === 'GET' || req.method === 'HEAD') && !zugang.team && (pfad === '/' || pfad === '/gast' || (pfad === `/w/${DEMO_WOHNUNG}` && !zugang.ok))) {
       res.writeHead(302, { ...kopf('text/plain; charset=utf-8'), location: `/w/${DEMO_WOHNUNG}?k=${token(GEHEIMNIS, `wohnung:${DEMO_WOHNUNG}`)}${demo ? '&demo=1' : ''}` });
       return void res.end();
     }

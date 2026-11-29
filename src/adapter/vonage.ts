@@ -17,6 +17,8 @@ export function vonage(o: VonageOptionen = {}): { echt: boolean; sms: (text: str
     async sms(text, { notfall = false, wohnung }: { notfall?: boolean; wohnung?: string } = {}) {
       if (!echt) return { ok: false, grund: 'kein Vonage-Zugang' };
       if (!notfall && wohnung && jeWohnung(wohnung, 5, 3_600_000)) return { ok: false, grund: 'Stundengrenze für SMS dieser Wohnung erreicht' };
+      // Auch Notfälle je Wohnung gedeckelt: Wer nur den Schlüssel einer Wohnung hat, kann den gemeinsamen Notfall-Topf der anderen nie leeren.
+      if (notfall && wohnung && jeWohnung(`notfall:${wohnung}`, 3, 3_600_000)) return { ok: false, grund: 'Stundengrenze für Notfall-SMS dieser Wohnung erreicht' };
       if (!(notfall ? freiNotfall() : frei())) return { ok: false, grund: notfall ? 'Stundengrenze für Notfall-SMS erreicht' : 'Stundengrenze für SMS erreicht' };
       try {
         const r = await hole('https://rest.nexmo.com/sms/json', {

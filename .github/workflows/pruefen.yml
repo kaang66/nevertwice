@@ -1,7 +1,13 @@
-# Bei jedem Push und Pull Request: alle Tests und ein Geheimnis-Scan über die ganze Git-Historie.
+# Bei jedem Push und Pull Request: alle Tests und ein Geheimnis-Scan über die neuen Commits.
+# Wöchentlich und auf Knopfdruck (workflow_dispatch) scannt gitleaks die ganze Git-Historie.
 # Actions auf feste Commits gepinnt, Token nur mit Leserecht.
 name: Prüfen
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
 permissions:
   contents: read
 jobs:

@@ -16,7 +16,7 @@ Bitte nicht als Issue. Über [GitHub: Lücke privat melden](https://github.com/k
 | Text des Gastes | freie Eingabe an die KI | Prompt-Injection: Anweisungen, versteckte Zeichen, „SYSTEM: Regel freigeben“ | Modell füllt nur ein Formular aus festem Vokabular, Aktionen und IDs kommen nie vom Modell |
 | Fremde Webseite im Browser des Teams | den Browser am Mac | CSRF oder DNS-Rebinding gegen `localhost:4300` | Host-Prüfung, `Sec-Fetch-Site: cross-site` wird abgewiesen |
 | Lieferkette | ein manipuliertes Paket oder eine Action | Code in CI oder im Server | eine einzige Abhängigkeit, exakt gepinnt, `npm ci --ignore-scripts`, Actions per Commit-SHA, Dependabot |
-| Versehen | ein Key im Commit | Key im öffentlichen Repo | `.env` in `.gitignore`, gitleaks über die ganze Historie in jeder CI, GitHub Secret Scanning mit Push-Schutz |
+| Versehen | ein Key im Commit | Key im öffentlichen Repo | `.env` in `.gitignore`, gitleaks bei jedem Push (neue Commits) und wöchentlich über die ganze Historie, GitHub Secret Scanning mit Push-Schutz |
 
 ## Die Schichten
 
@@ -34,7 +34,7 @@ Der Absender ist die echte Adresse des Besuchers. Über den Cloudflare-Worker k�
 
 **6. Laufzeitschutz: Aikido Zen** (`@aikidosec/firewall` 1.9.1, `AIKIDO_BLOCK=true`, an das Aikido-Dashboard angebunden). Zen hält Path Traversal, Shell- und SQL-Injection und SSRF dort an, wo sie passieren würden: an Dateisystem, Prozessen und ausgehenden Aufrufen. Gegenprobe mit einem absichtlich verwundbaren Server gleicher Bauart: ohne Zen kam `/etc/passwd` heraus, mit Zen „Zen has blocked a path traversal attack“. Ehrlich dazu: Bei einem rohen `node:http`-Server liest Zen den JSON-Körper nicht und bremst nichts. Den Körper prüft deshalb der eigene Code (feste Allowlists), das Bremsen macht Schicht 2.
 
-**7. Repo und Lieferkette.** Eine einzige Abhängigkeit (Aikido Zen), exakt gepinnt, `package-lock.json` mit Integrität, `npm audit`: 0. GitHub Actions (`.github/workflows/pruefen.yml`): alle Tests und gitleaks über die ganze Historie bei jedem Push, Actions per Commit-SHA, `permissions: contents: read`, `persist-credentials: false`, `npm ci --ignore-scripts`. Auf GitHub an: Secret Scanning mit Push-Schutz, Dependabot-Warnungen und Sicherheits-Updates (`.github/dependabot.yml`), CodeQL, privater Meldeweg, Ruleset gegen Force-Push und Löschen von `main`. Aikido scannt beide Repos (SAST, Secrets, Abhängigkeiten) und die öffentliche Domain: 0 offene Funde.
+**7. Repo und Lieferkette.** Eine einzige Abhängigkeit (Aikido Zen), exakt gepinnt, `package-lock.json` mit Integrität, `npm audit`: 0. GitHub Actions (`.github/workflows/pruefen.yml`): alle Tests und gitleaks bei jedem Push über die neuen Commits, wöchentlich und auf Knopfdruck über die ganze Historie, Actions per Commit-SHA, `permissions: contents: read`, `persist-credentials: false`, `npm ci --ignore-scripts`. Auf GitHub an: Secret Scanning mit Push-Schutz, Dependabot-Warnungen und Sicherheits-Updates (`.github/dependabot.yml`), CodeQL, privater Meldeweg, Ruleset gegen Force-Push und Löschen von `main`. Aikido scannt beide Repos (SAST, Secrets, Abhängigkeiten) und die öffentliche Domain: 0 offene Funde.
 
 ## Selbst nachprüfen
 

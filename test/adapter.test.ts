@@ -381,6 +381,15 @@ test('Kostendeckel: Notfall-SMS haben einen eigenen Topf, Gast-SMS zusätzlich e
   assert.equal(suche.aufrufe.length, 1);
 });
 
+// Angriff mit nur einem Wohnungs-Schlüssel: Panik, Entwarnung, Panik … darf den gemeinsamen Notfall-Topf der anderen Wohnungen nicht leeren.
+test('Kostendeckel: Notfall-SMS je Wohnung höchstens drei pro Stunde, andere Wohnungen unberührt', async () => {
+  const sms = attrappe(() => antwort({ messages: [{ status: '0' }] }));
+  const v = vonage({ key: 'k', secret: 's', an: '+49 170 1', fetch: sms.f, notfallProStunde: 20 });
+  for (let i = 0; i < 3; i++) assert.equal((await v.sms('NOTFALL', { notfall: true, wohnung: 'lindenhof-loft-31' })).ok, true);
+  assert.deepEqual(await v.sms('NOTFALL', { notfall: true, wohnung: 'lindenhof-loft-31' }), { ok: false, grund: 'Stundengrenze für Notfall-SMS dieser Wohnung erreicht' });
+  assert.equal((await v.sms('NOTFALL', { notfall: true, wohnung: 'ka12-7' })).ok, true, 'echter Notfall woanders geht raus');
+});
+
 test('Kostendeckel: über der Stundengrenze ruft kein Adapter mehr den bezahlten Dienst, sondern verhält sich wie ohne Key', async () => {
   const sms = attrappe(() => antwort({ messages: [{ status: '0' }] }));
   const v = vonage({ key: 'k', secret: 's', an: '+49 170 1', fetch: sms.f, proStunde: 2 });

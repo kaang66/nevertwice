@@ -29,18 +29,6 @@ Notfallplan: Fällt das WLAN aus, dieselbe Aufnahme mit `/buehne?demo=1`. Dann k
 
 Wird es zu lang: zuerst 1:15 bis 1:27 streichen (Ebene 2 ist schon bei „Regel bestätigen“ zu sehen), dann 1:45 bis 1:55.
 
-## Neue Reihenfolge (29.11., Plan, noch nicht eingearbeitet)
-
-Kaan, 29.11.: Das Video zeigt die Team-Seite `/team` in dieser Reihenfolge. Der Ablauf oben wird im Film-Chat darauf umgebaut.
-
-1. **Gasthilfe**: Meldung kommt rein, Ticket, Handbuch, Lösen, Regel-Vorschlag (wie bisher 0:10 bis 1:15).
-2. **Grundriss** (Reiter seit 29.11.): Gastnachricht in Lindenhof Studio 11 „Der Rauchmelder schrillt und es raucht in der Küche“ ergibt Notfall Feuer. Im Grundriss ist der Rauchmelder rot umkreist. Antippen, die Karte zeigt was, wo und wer dran ist. „Jemanden rufen“, dann „Ticket öffnen“ und lösen. Der Ring verschwindet. Ersetzt den Gas-Notfall auf der Bühne.
-3. **Gedächtnis, kurz als Schluss**: Jemand fragt den Assistenten (Chat-Leiste unten links oder Demo-Knopf). Im Graphen springt er animiert Frage → Wohnung → Gerät → Regel → Fall → Antwort, ein Durchlauf, dann bleibt der Pfad stehen. **Noch nicht gebaut** (Aufgabe 3), erst auf Kaans „los“. Pfad aus den Regeln und Notizen, die der Chat-Endpunkt mitliefert, sonst fester Demo-Pfad je Beispielfrage.
-
-**Slogan** fürs Schlussbild: „Teach me once, never twice.“ oder „Ask me once, never twice.“ (Wahl offen).
-
-**Zahlen werden nicht gezeigt.** Die ClickHouse-Momente („Was am häufigsten kommt“) müssen dann anders in den Film, oder als Einblendung.
-
 ## Wertung von Arbio, je ein Moment
 
 | Wertungspunkt | Moment |
