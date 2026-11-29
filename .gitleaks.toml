@@ -1,0 +1,7 @@
+# Standardregeln von gitleaks, dazu genau eine Ausnahme: die erfundenen WLAN-Passwörter in Arbios öffentlichem Hackathon-Datensatz.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Arbio-Testdaten (github.com/Namainchick/arbio-bbh-2026)"
+paths = ['''^daten/arbio/units\.json$''']
