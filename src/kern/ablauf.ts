@@ -36,7 +36,9 @@ function sage(z: Zustand, u: Umgebung, buchungId: string, n: Omit<Nachricht, 'id
 }
 function schreibe(z: Zustand, u: Umgebung, buchungId: string, n: Omit<Nachricht, 'id' | 'um'>): Nachricht {
   const nachricht: Nachricht = { id: `M-${++z.zaehler.nachricht}`, um: stempel(u), ...n };
-  gespraech(z, buchungId).nachrichten.push(nachricht);
+  const liste = gespraech(z, buchungId).nachrichten;
+  liste.push(nachricht);
+  if (liste.length > 300) liste.splice(0, liste.length - 300); // Obergrenze je Gespräch, sonst wächst der Stand mit jedem Skript-Foto ohne Ende
   return nachricht;
 }
 
@@ -174,7 +176,9 @@ export function gastPanik(z: Zustand, u: Umgebung, buchungId: string, art: Notfa
 // im Verlauf steht, dass es der Gast war. Die Lampe hört auf zu blinken, weil kein Alarm mehr offen ist.
 export function gastEntwarnt(z: Zustand, u: Umgebung, buchungId: string): void {
   const buchung = gastBuchung(z, buchungId);
-  const offen = alarme(z).filter((a) => a.wohnungId === buchung.wohnungId);
+  const alle = alarme(z).filter((a) => a.wohnungId === buchung.wohnungId);
+  const offen = alle.filter((a) => !a.uebernommenUm); // was der Notdienst schon übernommen hat, nimmt nur das Team zurück
+  if (alle.length && !offen.length) throw new Regelverstoss('Der Notdienst ist schon unterwegs. Bei Fragen bitte anrufen.');
   if (!offen.length) throw new Regelverstoss('Hier ist gerade kein Notfall offen.');
   sage(z, u, buchungId, { von: 'gast', text: 'Fehlalarm, alles in Ordnung.' });
   for (const a of offen) beendeFaelle(z, u, tickets.macheHinfaellig(z, u, a.ticketId, 'Gast', 'vom Gast als Fehlalarm zurückgenommen'));

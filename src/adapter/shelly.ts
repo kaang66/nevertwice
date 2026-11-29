@@ -2,7 +2,7 @@
 import type { Schaltaktion, Schaltgeraet, Umgebung, Wohnung } from '../kern/typen.ts';
 
 type Schaltstand = 'an' | 'aus' | 'neustart' | 'blinkt';
-type ShellyOptionen = { adressen?: Partial<Record<Schaltgeraet, string>>; nurAttrappe?: boolean; fetch?: typeof fetch; timeoutMs?: number; jetzt?: () => number };
+type ShellyOptionen = { adressen?: Partial<Record<Schaltgeraet, string>>; wohnung?: string; nurAttrappe?: boolean; fetch?: typeof fetch; timeoutMs?: number; jetzt?: () => number };
 
 const NEUSTART_MS = 8000;
 const BLINK_TAKT_MS = 1000; // an, aus, an: langsam genug für das Relais
@@ -22,7 +22,7 @@ export function shelly(o: ShellyOptionen = {}): {
   const blinker = new Map<string, { takt?: ReturnType<typeof setInterval> }>();
 
   const adresseVon = (w: Wohnung, g: Schaltgeraet): string | undefined => {
-    const a = w.steckdosen.find((s) => s.geraet === g)?.adresse ?? o.adressen?.[g];
+    const a = w.steckdosen.find((s) => s.geraet === g)?.adresse ?? (w.id === o.wohnung ? o.adressen?.[g] : undefined); // die echte Steckdose steht nur in einer Wohnung, alle anderen bleiben Attrappe
     return a && /^[a-z0-9.-]+(:\d+)?$/i.test(a) ? a : undefined;
   };
   const echt = (w: Wohnung, g: Schaltgeraet) => !o.nurAttrappe && !!adresseVon(w, g);

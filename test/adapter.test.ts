@@ -188,6 +188,16 @@ test('Shelly: Wohnung ohne Steckdose -> false und nicht im Stand', async () => {
   assert.deepEqual(Object.keys(s.stand(w)), ['router']);
 });
 
+// Pentest 29.11.: Die eine echte Steckdose aus der Umgebung gilt nur für ihre Wohnung, sonst schaltet jeder Gast jeder Wohnung die Lampe.
+test('Shelly: globale Adresse nur für die eingetragene Wohnung, andere Wohnungen rufen nichts', async () => {
+  const { f, aufrufe } = attrappe(() => antwort({ was_on: false }));
+  const s = shelly({ adressen: { licht: '10.0.0.5' }, wohnung: 'w1', fetch: f });
+  await s.schalte(wohnung([{ geraet: 'licht' }], 'w2'), 'licht', 'an');
+  assert.equal(aufrufe.length, 0);
+  await s.schalte(wohnung([{ geraet: 'licht' }], 'w1'), 'licht', 'an');
+  assert.equal(aufrufe.length, 1);
+});
+
 test('Shelly: echte Adresse ruft die RPC-URL, Fehler lässt den Zustand', async () => {
   const { f, aufrufe } = attrappe(() => antwort({ was_on: false }));
   const s = shelly({ fetch: f });

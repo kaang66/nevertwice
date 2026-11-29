@@ -53,7 +53,7 @@ const DEMO_WOHNUNG = process.env.GAST_DEMO_WOHNUNG ?? 'lindenhof-loft-31';
 // ---------- Außenwelt ----------
 
 const ki = process.env.GEMINI_API_KEY ? gemini({ key: process.env.GEMINI_API_KEY }) : null;
-const steckdosen = shelly({ adressen: { licht: process.env.SHELLY_LICHT, router: process.env.SHELLY_ROUTER } });
+const steckdosen = shelly({ adressen: { licht: process.env.SHELLY_LICHT, router: process.env.SHELLY_ROUTER }, wohnung: process.env.SHELLY_WOHNUNG ?? process.env.GAST_DEMO_WOHNUNG ?? 'lindenhof-loft-31' });
 const attrappen = shelly({ nurAttrappe: true });
 const handbuch = tavily({ key: process.env.TAVILY_API_KEY });
 const handbuchDemo = tavily();
@@ -397,7 +397,7 @@ function gastStand(wohnungId: string, demo: boolean) {
     schalter: (demo ? attrappen : steckdosen).stand(w),
     anliegen: b ? T.gastSicht(z, b.id) : [],
     wartetAufAntwort: !!b && z.faelle.some((f) => f.id === A.gespraech(z, b.id).aktiverFallId && f.status === 'wartet_auf_rueckmeldung'),
-    nachrichten: (g?.nachrichten ?? []).map((n) => ({ id: n.id, um: n.um, von: n.von, text: n.text, schritte: n.schritte, regelHinweis: n.regelHinweis?.split(',')[0], ticketId: n.ticketId, foto: n.foto, notfall: n.notfall, fremd: n.fremd })),
+    nachrichten: (g?.nachrichten ?? []).slice(-50).map((n) => ({ id: n.id, um: n.um, von: n.von, text: n.text, schritte: n.schritte, regelHinweis: n.regelHinweis?.split(',')[0], ticketId: n.ticketId, foto: n.foto, notfall: n.notfall, fremd: n.fremd })),
   };
 }
 
