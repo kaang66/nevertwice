@@ -565,7 +565,7 @@ function gebremst(wer: string, pfad: string): number {
 }
 
 // Abgewiesenes ins Log, damit ein Angriff während der Demo sichtbar ist. Ohne Query und Cookie: Dort stehen Schlüssel.
-const fuersLog = (s: string) => s.replace(/[\x00-\x1f\x7f]/g, '?').slice(0, 120); // kein Zeilenumbruch von außen, sonst fälscht er Log-Zeilen
+const fuersLog = (s: string) => s.replace(/\n|\r/g, '?').replace(/[\x00-\x1f\x7f]/g, '?').slice(0, 120); // kein Zeilenumbruch von außen, sonst fälscht er Log-Zeilen
 
 function abweisen(req: IncomingMessage, res: ServerResponse, status: number, pfad: string, text: string): void {
   console.warn(`abgewiesen ${status} ${fuersLog(req.method ?? '')} ${fuersLog(pfad)} von ${fuersLog(absender(req, WORKER) ?? 'lokal')}`);
