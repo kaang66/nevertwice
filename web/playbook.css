@@ -1,0 +1,125 @@
+/* Playbook: gesetzt wie ein Betriebshandbuch mit Typenschildern. Farben, Schrift und .schild kommen aus stil.css. */
+.pb-kopf { padding: 16px 28px 0; }
+.pb-unter { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; }
+.pb-unter .wege { font-size: 13px; color: var(--grau); margin-top: 6px; }
+.pb-unter .wege a { color: var(--schwarz); margin-right: 12px; }
+.pb .ich { margin-left: auto; display: flex; gap: 6px; align-items: baseline; font-size: 13px; color: var(--grau); margin-top: 6px; }
+.pb .ich button { padding: 5px 10px; font-size: 13px; }
+.pb .ich button[aria-pressed="true"] { background: var(--schwarz); color: var(--weiss); }
+
+.pb-rahmen { display: grid; grid-template-columns: 244px minmax(0, 1fr) 300px; gap: 0 38px; padding: 0 28px 72px; align-items: start; }
+
+/* ---------- Seitenliste: die Karte aus der Wohnung, nur länger ---------- */
+.pb-liste { background: var(--hell); margin-top: 20px; padding: 12px 12px 14px; position: sticky; top: 0; max-height: 100dvh; overflow: auto; font-size: 13.5px; }
+.pb-liste #klappe > summary { display: none; font-weight: 700; cursor: pointer; }
+.pb-liste input { font-size: 13.5px; padding: 6px 8px; }
+.pb-liste .alle { display: block; margin: 12px 0 2px; padding: 3px 6px; font-weight: 700; text-decoration: none; }
+.pb-liste .gruppe { margin-top: 10px; }
+.pb-liste .gruppe > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; font: 11.5px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.03em; padding: 3px 6px; border-bottom: 1px solid var(--schwarz); }
+.pb-liste .gruppe > summary::-webkit-details-marker { display: none; }
+.pb-liste .gruppe:not([open]) > summary { border-bottom-color: var(--linie); color: var(--grau); }
+.pb-liste li a { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 0 6px; padding: 3px 6px; text-decoration: none; align-items: baseline; }
+.pb-liste li a.ohne { grid-template-columns: minmax(0, 1fr); }
+.pb-liste li a > span:last-child { line-height: 1.3; padding: 1px 0; }
+.pb-liste li a:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pb-liste a[aria-current="page"] { background: var(--schwarz); color: var(--weiss); }
+.pb-liste a[aria-current="page"] .marker { color: var(--schwarz); }
+.pb-liste .marker { justify-self: start; }
+.pb-liste .nichts { color: var(--grau); padding: 10px 6px 0; }
+
+.pb .mono { white-space: nowrap; }
+
+/* ---------- Die Seite ---------- */
+.pb main { padding-top: 24px; max-width: 760px; min-width: 0; }
+.pb .ueber { display: flex; justify-content: space-between; gap: 16px; font: 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.03em; }
+.pb .ueber .grau { text-align: right; }
+.pb h1 { font-size: 31px; letter-spacing: -0.03em; margin-top: 8px; }
+.pb .lead { font-size: 17px; line-height: 1.4; margin-top: 10px; max-width: 34em; }
+.pb h2 { font-size: 18px; margin-top: 38px; padding-top: 9px; border-top: 2px solid var(--schwarz); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.pb h2 small { font-size: 13px; font-weight: 400; color: var(--grau); letter-spacing: 0; }
+.pb h3 { font: 11.5px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.03em; color: var(--grau); font-weight: 400; margin-top: 16px; }
+.pb .leer { color: var(--grau); padding: 8px 0; }
+.pb .platz { font-style: normal; border-bottom: 1px dashed var(--grau); }
+.pb blockquote { font-size: 19px; line-height: 1.35; margin-top: 16px; padding-left: 14px; border-left: 3px solid var(--schwarz); max-width: 30em; }
+.pb blockquote cite { display: block; font-style: normal; font-size: 13px; color: var(--grau); margin-top: 4px; }
+
+/* Typenschild: ein Feld pro Zeile, Feldname klein in Mono, feine Linien dazwischen */
+.pb dl.platte { margin-top: 18px; border-top: 1px solid var(--schwarz); }
+.pb dl.platte > div { display: grid; grid-template-columns: 9.4em minmax(0, 1fr); gap: 0 16px; padding: 9px 0 8px; border-bottom: 1px solid var(--linie); }
+.pb dl.platte > div:last-child { border-bottom-color: var(--schwarz); }
+.pb dl.platte dt { font: 11.5px/1.9 var(--mono); text-transform: uppercase; letter-spacing: 0.03em; color: var(--grau); }
+.pb dl.platte ol { padding-left: 1.3em; }
+.pb dl.platte li + li { margin-top: 3px; }
+.pb dl.platte .en { color: var(--grau); margin-top: 8px; }
+.pb dl.platte.klein { margin-top: 8px; font-size: 14px; }
+.pb .gesperrt { margin-top: 18px; padding: 11px 14px; background: var(--schwarz); color: var(--weiss); max-width: 40em; }
+.pb .gesperrt b { display: block; font: 700 11.5px/1.7 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Zeilen: Kennung, Titel, rechts ein Wort zum Stand */
+.pb ul.reihen { border-top: 1px solid var(--schwarz); margin-top: 6px; }
+.pb h3 + ul.reihen { border-top-color: var(--linie); margin-top: 2px; }
+.pb ul.reihen li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 7px 0; border-bottom: 1px solid var(--linie); align-items: baseline; }
+.pb ul.reihen li > .grau { font-size: 13px; text-align: right; }
+.pb ul.reihen li.breit { grid-template-columns: minmax(0, 1fr); }
+.pb ul.reihen li.breit > .grau { text-align: left; }
+.pb ul.punkte li { padding-left: 12px; text-indent: -12px; }
+.pb ul.punkte li::before { content: "· "; font-weight: 700; }
+.pb .knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+
+/* Versionsverlauf */
+.pb ol.versionen { list-style: none; border-top: 1px solid var(--schwarz); margin-top: 6px; }
+.pb ol.versionen > li { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 0 10px; padding: 10px 0; border-bottom: 1px solid var(--linie); }
+.pb ol.versionen .v { font-weight: 700; padding-top: 1px; }
+.pb ol.versionen > li.alt { color: var(--grau); }
+.pb ol.versionen > li.alt b, .pb ol.versionen > li.alt .v { color: var(--schwarz); }
+.pb ol.versionen .gilt { font: 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.03em; border: 1px solid var(--schwarz); padding: 2px 5px; margin-left: 6px; color: var(--schwarz); }
+.pb ol.versionen ul.punkte { margin-top: 4px; color: var(--schwarz); }
+.pb details.mehr { margin-top: 6px; }
+.pb details.mehr > summary { cursor: pointer; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; list-style: none; display: inline; }
+.pb details.mehr > summary::-webkit-details-marker { display: none; }
+
+/* Von Hand ändern */
+.pb form.aendern .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; max-width: 560px; }
+.pb form.aendern fieldset { margin-top: 12px; }
+.pb form.aendern legend { font-size: 13px; color: var(--grau); padding: 0 0 4px; }
+.pb form.aendern .haken { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 10px; }
+.pb form.aendern .haken label { display: flex; gap: 6px; margin: 0; color: var(--schwarz); font-size: 14px; }
+.pb form.aendern .bleibt { font-size: 14px; }
+.pb .probe { margin-top: 18px; border: 2px solid var(--schwarz); padding: 4px 16px 14px; }
+.pb .probe > p.kopfzeile { font: 11.5px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 10px; display: flex; justify-content: space-between; gap: 12px; }
+.pb .probe ul.reihen { border-top-color: var(--linie); }
+.pb .probe .urteil { margin-top: 12px; font-weight: 700; }
+
+/* ---------- Rechts: Verbindungen ---------- */
+.pb aside { padding-top: 24px; position: sticky; top: 0; }
+.pb aside h2 { margin-top: 0; font-size: 15px; }
+.pb aside .seiten { display: flex; justify-content: space-between; font-size: 12px; color: var(--grau); margin-top: 8px; max-width: 300px; }
+.pb aside svg { display: block; width: 100%; max-width: 300px; height: auto; margin-top: 4px; overflow: visible; }
+.pb aside svg text { font: 11px var(--mono); fill: var(--schwarz); }
+.pb aside svg a:hover text, .pb aside svg a:focus text { text-decoration: underline; }
+.pb aside svg .mitte { font-weight: 700; }
+.pb aside svg .mehr { fill: var(--grau); }
+.pb aside .legende { font-size: 13px; color: var(--grau); margin-top: 10px; }
+.pb aside .aufbau { font-size: 13.5px; margin-top: 8px; }
+.pb aside .aufbau li { padding: 5px 0; border-bottom: 1px solid var(--linie); }
+.pb aside .aufbau b { font: 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.03em; display: block; color: var(--grau); font-weight: 400; }
+
+@media (max-width: 1180px) {
+  .pb-rahmen { grid-template-columns: 224px minmax(0, 1fr); gap: 0 30px; }
+  .pb aside { grid-column: 2; position: static; padding-top: 0; max-width: 760px; }
+  .pb aside h2 { margin-top: 38px; font-size: 18px; }
+}
+/* Schmal (Handy, Spalte in der Bühne): Die Seitenliste klappt oben ein, die Seite steht allein. */
+@media (max-width: 860px) {
+  .pb-kopf { padding-inline: 16px; }
+  .pb-rahmen { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }
+  .pb-liste { position: static; max-height: none; margin-top: 14px; padding: 8px 12px; }
+  .pb-liste #klappe > summary { display: block; }
+  .pb-liste #klappe[open] > summary { margin-bottom: 8px; }
+  .pb aside { grid-column: 1; }
+  .pb h1 { font-size: 26px; }
+  .pb dl.platte > div { grid-template-columns: minmax(0, 1fr); }
+  .pb dl.platte dt { line-height: 1.5; }
+  .pb ul.reihen li { grid-template-columns: minmax(0, 1fr); }
+  .pb ul.reihen li > .grau { text-align: left; }
+}

@@ -1,0 +1,69 @@
+/* Bereich Grundriss: Plan groß auf Papier, links die Wohnungen, rechts was offen ist. Papierfarben wie team.css (.gd-mitte, #zahlen). */
+.t #grundriss {
+  --schwarz: #1b1b18; --weiss: #f3f1ea; --flaeche: #fcfbf7; --hell: #e8e4d9; --linie: #dcd8cc; --linie-stark: #c4bfb1; --feld-rand: #a9a496;
+  --grau: #56544d; --blass: #67645c; --lime-schrift: #4a6800; --lime-flaeche: #9bc42a;
+  --alarm: #b3321b; --alarm-grund: #f8dcd4; --alarm-linie: #e5b0a4;
+  background: var(--weiss); color: var(--schwarz);
+}
+#grundriss:not([hidden]) { display: grid; grid-template-columns: 210px minmax(0, 1fr) 230px; }
+#grundriss p { margin: 0; }
+#grundriss :is(.gr-zahl, .eyebrow).gr-nf { color: var(--alarm); }
+
+.gr-wahl, .gr-offen { padding: 18px 16px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.gr-wahl { border-right: 1px solid var(--linie); }
+.gr-offen { border-left: 1px solid var(--linie); gap: 0; }
+.gr-wahl .eyebrow, .gr-offen .eyebrow { margin-bottom: 10px; }
+.gr-wahl a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0 6px 10px; border-left: 2px solid transparent; text-decoration: none; color: var(--grau); font-size: 13.5px; }
+.gr-wahl a:hover { color: var(--schwarz); }
+.gr-wahl a[aria-current] { color: var(--schwarz); border-left-color: var(--schwarz); }
+.gr-zahl { font: 12px/1.5 var(--mono); color: var(--grau); }
+
+.t .gr-zeile { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 44px 1fr; column-gap: 8px; padding: 9px 0; border-top: 1px solid var(--linie); cursor: pointer; font-size: 13px; }
+.gr-zeile .mono { grid-row: span 2; color: var(--grau); }
+.gr-zeile .blass { font-size: 12px; }
+.gr-zeile.gr-nf > span:nth-child(2) { color: var(--alarm); }
+.gr-zeile[aria-current] > span:nth-child(2) { text-decoration: underline; text-underline-offset: 3px; }
+.t .gr-zeile:focus-visible { outline: 2px solid var(--schwarz); outline-offset: -2px; }
+
+.gr-blatt { position: relative; min-width: 0; min-height: 0; padding: 12px 16px; }
+.gr-plan { height: 100%; }
+.gr-plan > p { padding: 20px; }
+.gr-plan svg { display: block; width: 100%; height: 100%; }
+
+/* Geräte: kleiner Punkt, Kürzel in Mono. */
+.gr-punkte circle { fill: var(--grau); }
+.gr-punkte text { font: 9px var(--mono); letter-spacing: 0.04em; fill: var(--grau); }
+
+/* Markierung: ein Ring, zieht einmal auf und steht dann still. */
+.gr-mark { cursor: pointer; outline: none; }
+.gr-flaeche { fill: transparent; }
+.gr-fokus { fill: none; stroke: none; }
+.gr-mark:focus-visible .gr-fokus { stroke: var(--schwarz); stroke-width: 1; stroke-dasharray: 3 3; }
+.gr-ring { fill: none; stroke: var(--schwarz); stroke-width: 4; stroke-dasharray: 100; }
+.gr-mark.nf .gr-ring { stroke: #d93a1e; }
+.gr-mark.auf .gr-ring { stroke-width: 5; }
+.gr-tid { font: 600 10px var(--mono); fill: var(--schwarz); }
+.gr-mark.nf .gr-tid { fill: var(--alarm); }
+.gr-mark.zieh .gr-ring { animation: gr-zieh 700ms cubic-bezier(.3, .6, .3, 1) both; }
+.gr-mark.zieh .gr-tid { animation: gr-da 200ms 600ms both; }
+.gr-mark.weg { opacity: 0; transition: opacity 400ms; pointer-events: none; }
+@keyframes gr-zieh { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes gr-da { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gr-mark.zieh :is(.gr-ring, .gr-tid) { animation: none; } .gr-mark.weg { transition: none; } }
+
+/* Karte neben dem Punkt: eckig, dünne Linie, kein Schatten. */
+.gr-karte { position: absolute; width: 280px; background: var(--flaeche); border: 1px solid var(--schwarz); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.gr-karte.gr-nf { border-color: var(--alarm); }
+.gr-karte .eyebrow .mono { color: var(--blass); margin-left: 6px; }
+.gr-was { line-height: 1.4; }
+.gr-wo { color: var(--grau); font-size: 12.5px; }
+.gr-tu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px !important; }
+
+@media (max-width: 980px) {
+  #grundriss:not([hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(320px, 1fr) auto; overflow: auto; }
+  .gr-wahl { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; border-right: 0; border-bottom: 1px solid var(--linie); padding: 10px 16px; }
+  .gr-wahl .eyebrow { display: none; }
+  .gr-wahl a { padding: 4px 0; border-left: 0; border-bottom: 2px solid transparent; }
+  .gr-wahl a[aria-current] { border-bottom-color: var(--schwarz); }
+  .gr-offen { border-left: 0; border-top: 1px solid var(--linie); }
+}

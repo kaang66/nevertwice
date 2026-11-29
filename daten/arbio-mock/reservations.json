@@ -1,0 +1,7 @@
+[
+  { "reservation_id": "RES-48211", "property_id": "KA12-3", "guest": { "first_name": "Lena", "last_name": "Brandt", "language": "de" }, "check_in": "2026-11-26T15:00:00+01:00", "check_out": "2026-11-30T11:00:00+01:00", "channel": "airbnb", "status": "checked_in", "guests": 2 },
+  { "reservation_id": "RES-48377", "property_id": "KA12-3", "guest": { "first_name": "Mikael", "last_name": "Lindqvist", "language": "en" }, "check_in": "2026-11-30T15:00:00+01:00", "check_out": "2026-12-04T11:00:00+01:00", "channel": "booking.com", "status": "confirmed", "guests": 2 },
+  { "reservation_id": "RES-48290", "property_id": "KA12-7", "guest": { "first_name": "Jonas", "last_name": "Keller", "language": "de" }, "check_in": "2026-11-27T15:00:00+01:00", "check_out": "2026-12-01T11:00:00+01:00", "channel": "direct", "status": "checked_in", "guests": 3 },
+  { "reservation_id": "RES-48102", "property_id": "WE41-2", "guest": { "first_name": "Sofia", "last_name": "Marino", "language": "de" }, "check_in": "2026-11-25T15:00:00+01:00", "check_out": "2026-11-29T11:00:00+01:00", "channel": "airbnb", "status": "checked_in", "guests": 2 },
+  { "reservation_id": "RES-48415", "property_id": "WE41-2", "guest": { "first_name": "Tom", "last_name": "Becker", "language": "de" }, "check_in": "2026-11-29T16:00:00+01:00", "check_out": "2026-12-02T11:00:00+01:00", "channel": "booking.com", "status": "confirmed", "guests": 1 }
+]

@@ -1,0 +1,7 @@
+// Jury-Modus (npm run jury): Der Server hört im WLAN, damit Juroren mit dem eigenen Handy eine Karte antippen können.
+// Ein fremdes Gerät erreicht dann nur die Wohnungsseite und was sie braucht. Team, Playbook und Zurücksetzen bleiben am Rechner.
+const GAST_DATEIEN = new Set(['gast.js', 'gast.css', 'gemeinsam.js', 'purify.js', 'stil.css', 'look.js', 'looks.css', 'beispiel-f28.svg']);
+const GAST_AKTIONEN = /^\/api\/gast\/[^/]+(\/(nachricht|foto|panik|entwarnen|schalten|sprache|vorlesen|gesprochen|hoeren))?$/;
+
+export const fuerGaeste = (pfad: string): boolean => /^\/w\/[^/]+$/.test(pfad) || GAST_AKTIONEN.test(pfad) || pfad === '/api/strom' || GAST_DATEIEN.has(pfad.slice(1)) || /^\/grundriss-[a-z0-9-]+\.svg$/.test(pfad);
+export const amRechner = (adresse: string | undefined): boolean => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(adresse ?? '');

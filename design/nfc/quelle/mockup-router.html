@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="mockup.css">
+<style>
+body { background: #e7e3dc; --mm: 4px; }
+/* Router an der Wand, Frontansicht, 230 x 170 mm */
+.router { position: absolute; left: 80px; top: 560px; width: 920px; height: 680px; background: #f7f6f3;
+  border-radius: 34px; box-shadow: 0 2px 0 #d9d5cd, 0 22px 40px rgba(60,50,40,.16); }
+.lueftung { position: absolute; left: 60px; right: 60px; top: 34px; height: 46px;
+  background: repeating-linear-gradient(90deg, #dcd8d0 0 6px, transparent 6px 22px); }
+.leds { position: absolute; left: 70px; bottom: 40px; display: flex; gap: 46px; }
+.leds i { width: 12px; height: 12px; border-radius: 50%; background: #cfcbc3; }
+.leds i.an { background: #59b55c; }
+.kabel { position: absolute; left: 700px; top: 1236px; width: 22px; height: 700px; background: #2b2b2b; border-radius: 10px; }
+.kabel.zwei { left: 760px; background: #f0eee9; box-shadow: inset -3px 0 0 #d9d5cd; }
+.sticker { left: 140px; top: 120px; transform: rotate(-0.8deg); }
+</style>
+<div class="kabel"></div><div class="kabel zwei"></div>
+<div class="router">
+  <div class="lueftung"></div>
+  <div class="teil sticker"><img src="../druck/A_sticker_ka12-3.svg"></div>
+  <div class="leds"><i class="an"></i><i class="an"></i><i></i><i class="an"></i><i></i></div>
+</div>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playbook</title>
+<script src="/look.js"></script>
+<link rel="stylesheet" href="/stil.css">
+<link rel="stylesheet" href="/playbook.css">
+<link rel="stylesheet" href="/looks.css">
+</head>
+<body class="pb">
+<header class="pb-kopf">
+  <div class="schild"><a class="marke" id="heim" href="/">arbio</a><span class="kennung" id="kennung">Playbook</span></div>
+  <div class="pb-unter">
+    <p class="typ">Smart Assistant · Playbook</p>
+    <p class="wege" id="wege"></p>
+    <div class="ich" id="ich"></div>
+  </div>
+</header>
+<div class="pb-rahmen">
+  <nav class="pb-liste" aria-label="Seiten im Playbook">
+    <details id="klappe" open>
+      <summary>Seiten</summary>
+      <input type="text" id="filter" autocomplete="off" aria-label="Seiten filtern" placeholder="Filtern, z. B. F28 oder Lindenhof">
+      <div id="liste"></div>
+    </details>
+  </nav>
+  <main id="seite"></main>
+  <aside id="neben" aria-label="Verbindungen dieser Seite"></aside>
+</div>
+<script type="module" src="/playbook.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+[
+  {
+    "property_id": "KA12-3",
+    "title": "Kastanienallee 12, Wohnung 3",
+    "building": "Kastanienallee 12",
+    "city": "Berlin",
+    "bedrooms": 1,
+    "max_guests": 2,
+    "amenities": ["wifi", "dishwasher", "washing_machine", "smart_tv"],
+    "appliances": [
+      { "type": "dishwasher", "brand": "Bosch", "model": "SMV4HCX48E" },
+      { "type": "washing_machine", "brand": "Siemens", "model": "WM14N0A3" },
+      { "type": "boiler", "brand": "Vaillant", "model": "ecoTEC plus" },
+      { "type": "tv", "brand": "Samsung", "model": "UE43" },
+      { "type": "router", "brand": "AVM", "model": "FRITZ!Box 7530" }
+    ],
+    "smart_plugs": [{ "controls": "lamp" }, { "controls": "router" }]
+  },
+  {
+    "property_id": "KA12-7",
+    "title": "Kastanienallee 12, Wohnung 7",
+    "building": "Kastanienallee 12",
+    "city": "Berlin",
+    "bedrooms": 2,
+    "max_guests": 4,
+    "amenities": ["wifi", "dishwasher", "washing_machine", "smart_tv", "balcony"],
+    "appliances": [
+      { "type": "dishwasher", "brand": "Bosch", "model": "SMV2ITX22E" },
+      { "type": "washing_machine", "brand": "Bosch", "model": "WAN28K43" },
+      { "type": "boiler", "brand": "Vaillant", "model": "ecoTEC plus" },
+      { "type": "router", "brand": "AVM", "model": "FRITZ!Box 7530" }
+    ],
+    "smart_plugs": [{ "controls": "lamp" }, { "controls": "router" }]
+  },
+  {
+    "property_id": "WE41-2",
+    "title": "Weserstraße 41, Wohnung 2",
+    "building": "Weserstraße 41",
+    "city": "Berlin",
+    "bedrooms": 1,
+    "max_guests": 3,
+    "amenities": ["wifi", "dishwasher", "smart_tv"],
+    "appliances": [
+      { "type": "dishwasher", "brand": "Miele", "model": "G 5000" },
+      { "type": "boiler", "brand": "Junkers", "model": "Cerapur" },
+      { "type": "router", "brand": "AVM", "model": "FRITZ!Box 7590" }
+    ],
+    "smart_plugs": [{ "controls": "lamp" }, { "controls": "router" }]
+  }
+]

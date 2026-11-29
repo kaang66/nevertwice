@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeverTwice</title>
+<script src="/look.js"></script>
+<link rel="stylesheet" href="/stil.css">
+<link rel="stylesheet" href="/looks.css">
+</head>
+<body class="start">
+<main>
+  <h1>NeverTwice</h1>
+  <p class="worum">Ein Gast meldet etwas, das der Agent nicht kennt. Jemand aus dem Team löst es einmal. Ab da löst es jede Wohnung allein.</p>
+
+  <h2>Sticker in den Wohnungen</h2>
+  <p class="grau">In jeder Wohnung klebt ein NFC-Sticker. Handy dranhalten, und diese Seite geht auf. Sie weiß, welche Wohnung und welche Buchung es ist.</p>
+  <ul id="wohnungen"></ul>
+
+  <h2>Für das Team</h2>
+  <div class="wege">
+    <a class="knopf" id="zumTeam" href="/team">Team-Ansicht</a>
+    <a class="knopf" id="zurBuehne" href="/buehne">Alles auf einem Bildschirm</a>
+    <a class="knopf" id="zumPlaybook" href="/playbook">Playbook</a>
+    <a class="knopf" id="zuBeide" href="/beide">Ein Ticket von beiden Seiten</a>
+  </div>
+  <p class="klein">Für die Jury: <span class="mono">npm run jury</span> starten. Dann erreichen fremde Handys im selben WLAN nur die Wohnungsseiten, Team und Playbook bleiben an diesem Rechner.</p>
+  <p class="klein" id="modus"></p>
+  <p class="klein looks" id="looks"></p>
+</main>
+<script type="module">
+import { demo, el, hole, melde, mit } from '/gemeinsam.js';
+zumTeam.href = mit('/team');
+zurBuehne.href = mit('/buehne');
+zumPlaybook.href = mit('/playbook');
+zuBeide.href = mit('/beide');
+modus.innerHTML = demo
+  ? 'Demo-Modus ist an: feste Antworten, nichts geht ins Netz. <a href="/">Normal starten</a>'
+  : 'Für die Bühne ohne Netz und ohne Key: <a href="/?demo=1">Demo-Modus starten</a>';
+const LOOKS = { arbio: 'Arbio', mappe: 'Gästemappe', schild: 'Hausnummer', aushang: 'Aushang' };
+looks.innerHTML = 'Aussehen: ' + Object.entries(LOOKS).map(([k, n]) => `<a href="${mit('/?look=' + k)}" aria-current="${document.documentElement.dataset.look === k}">${n}</a>`).join(' · ');
+try {
+  const liste = await hole('/api/wohnungen');
+  wohnungen.replaceChildren(...liste.map((w) => el('li', { class: 'wohnung' },
+    el('a', { class: 'sticker', href: mit('/w/' + encodeURIComponent(w.id)), 'aria-label': `Seite hinter dem Sticker in ${w.name}` }, el('span', {}, el('b', {}, 'Need help?'), 'Tap me!')),
+    el('div', {}, el('h3', {}, w.name), el('p', { class: 'grau' }, w.gast ? `Gerade da: ${w.gast}` : 'Gerade niemand da')))));
+} catch (e) { melde(e.message); }
+</script>
+</body>
+</html>

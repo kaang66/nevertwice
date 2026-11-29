@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbio Team</title>
+<link rel="stylesheet" href="/stil.css">
+<link rel="stylesheet" href="/team.css">
+<link rel="stylesheet" href="/team-hilfe.css">
+<link rel="stylesheet" href="/team-zahlen.css">
+<link rel="stylesheet" href="/team-gedaechtnis.css">
+<link rel="stylesheet" href="/team-grundriss.css">
+</head>
+<body class="t">
+<header class="leiste">
+  <a class="marke" id="heim" href="/" aria-label="Arbio, zur Startseite"><svg class="wm" viewBox="-3 -3 615 206" fill="none" aria-hidden="true"><path d="M207.325 54.2849V77.8404H207.873C216.364 64.1453 231.154 52.6415 250.054 52.6415C254.162 52.6415 256.353 53.1893 259.092 54.2849V75.6492H258.271C254.984 74.5536 252.793 74.2797 248.41 74.2797C226.498 74.2797 207.325 90.7138 207.325 117.282V195.892H185.139V54.2849H207.325Z" fill="currentColor"/><path d="M346.495 200C327.322 200 313.353 193.152 301.849 177.266H301.301V195.891H279.115V0.0516357H301.301V74.5529H301.849C312.531 60.0361 326.774 50.9974 347.317 50.9974C383.198 50.9974 407.575 78.3876 407.575 125.499C407.575 170.966 384.841 200 346.495 200ZM344.852 181.375C371.968 181.375 384.841 157.819 384.841 125.773C384.841 94 371.968 69.8966 345.126 69.8966C314.175 69.8966 299.932 95.0956 299.932 125.773C299.932 157.545 314.722 181.375 344.852 181.375Z" fill="currentColor"/><path d="M428.477 195.891V54.2842H450.663V195.891H428.477ZM428.477 27.4418V0.0516357H450.663V27.4418H428.477Z" fill="currentColor"/><path d="M540.202 199.726C498.021 199.726 471.727 166.31 471.727 125.225C471.727 84.1393 498.021 50.7233 540.202 50.7233C582.657 50.7233 608.404 84.1393 608.404 125.225C608.404 166.31 582.657 199.726 540.202 199.726ZM540.202 181.101C570.331 181.101 585.67 156.449 585.67 125.225C585.67 93.9998 570.331 69.0747 540.202 69.0747C510.073 69.0747 494.46 93.9998 494.46 125.225C494.46 156.449 510.073 181.101 540.202 181.101Z" fill="currentColor"/><path d="M136.635 128.19V195.839H159.507V110.984L92.3606 0H67.1593L0 110.984V195.839H22.8718V128.19H136.635ZM27.3455 108.191L79.5217 21.4158H79.985L132.161 108.204H27.3455V108.191Z" fill="currentColor"/></svg><small>Team</small></a>
+  <nav class="reiter" id="reiter" aria-label="Bereiche">
+    <a href="#gasthilfe" data-b="gasthilfe"><span class="name">Gasthilfe</span> <span class="zahl" id="z-gasthilfe"></span></a>
+    <a href="#grundriss" data-b="grundriss"><span class="name">Grundriss</span> <span class="zahl" id="z-grundriss"></span></a>
+    <a href="#gedaechtnis" data-b="gedaechtnis"><span class="name">Gedächtnis</span> <span class="zahl" id="z-gedaechtnis"></span></a>
+    <a href="#zahlen" data-b="zahlen"><span class="name">Zahlen</span></a>
+  </nav>
+  <div class="rechts">
+    <button type="button" class="leise" id="sprache" aria-label="Sprache / Language"></button>
+    <button type="button" class="leise" id="neu">Demo zurücksetzen</button>
+  </div>
+</header>
+<div id="alarm" role="alert" hidden></div>
+<main>
+  <section class="bereich" id="gasthilfe" hidden></section>
+  <section class="bereich" id="grundriss" hidden></section>
+  <section class="bereich" id="gedaechtnis" hidden></section>
+  <section class="bereich" id="zahlen" hidden></section>
+</main>
+<script type="module" src="/team.js"></script>
+</body>
+</html>

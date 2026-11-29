@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" class="gr-svg" data-wohnung="lindenhof-studio-11">
+<rect class="gr-grund" width="800" height="560" fill="#f3f1ea"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#56544d" letter-spacing="0.06em">
+<text x="24" y="30">LST-7301 · LINDENHOF STUDIO 11</text>
+<text x="776" y="30" text-anchor="end">SCAN 27.11.2026 · 32 m²</text></g>
+<line x1="24" y1="40" x2="776" y2="40" stroke="#c4bfb1" stroke-width="1"/>
+<g data-raum="bad">
+<polygon class="boden" points="83.2,90.4 285.6,90.4 285.6,266.4 83.2,266.4" fill="#fcfbf7"/>
+<text data-label="bad" x="136" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="0.08em" fill="#1b1b18">BAD</text>
+<text class="qm" x="136" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#67645c">4,6 m²</text>
+</g>
+<g data-raum="flur">
+<polygon class="boden" points="83.2,266.4 285.6,266.4 285.6,477.6 83.2,477.6" fill="#fcfbf7"/>
+<text data-label="flur" x="144.8" y="350" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="0.08em" fill="#1b1b18">FLUR</text>
+<text class="qm" x="144.8" y="364" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#67645c">5,5 m²</text>
+</g>
+<g data-raum="kueche">
+<polygon class="boden" points="285.6,90.4 496.8,90.4 496.8,231.2 285.6,231.2" fill="#fcfbf7"/>
+<text data-label="kochnische" x="307.6" y="191.6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="0.08em" fill="#1b1b18">KOCHNISCHE</text>
+<text class="qm" x="307.6" y="205.6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#67645c">3,8 m²</text>
+</g>
+<g data-raum="wohnen">
+<polygon class="boden" points="496.8,90.4 716.8,90.4 716.8,477.6 285.6,477.6 285.6,231.2 496.8,231.2" fill="#fcfbf7"/>
+<text data-label="wohnen" x="316.4" y="288.4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="0.08em" fill="#1b1b18">WOHNEN</text>
+<text class="qm" x="316.4" y="302.4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#67645c">17,7 m²</text>
+</g>
+<line x1="285.6" y1="231.2" x2="496.8" y2="231.2" stroke="#8a867b" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="496.8" y1="90.4" x2="496.8" y2="231.2" stroke="#8a867b" stroke-width="1" stroke-dasharray="4 4"/>
+<g fill="none" stroke="#8a867b" stroke-width="1">
+<rect x="290" y="92.2" width="202.4" height="52.8"/>
+<rect x="382.4" y="99.2" width="48.4" height="35.2"/>
+<circle cx="448.4" cy="116.8" r="10.6"/>
+<circle cx="472.2" cy="116.8" r="10.6"/>
+<circle cx="448.4" cy="134.4" r="8.8"/>
+<circle cx="472.2" cy="134.4" r="8.8"/>
+<rect x="307.6" y="103.6" width="30.8" height="26.4"/>
+<rect x="87.6" y="94.8" width="79.2" height="79.2"/><line x1="87.6" y1="94.8" x2="166.8" y2="174"/><line x1="166.8" y1="94.8" x2="87.6" y2="174"/>
+<ellipse cx="254.8" cy="121.2" rx="17.6" ry="24.6"/>
+<rect x="87.6" y="200.4" width="35.2" height="48.4" rx="12.3"/>
+<rect x="567.2" y="292.8" width="145.2" height="180.4"/>
+<line x1="567.2" y1="332.4" x2="712.4" y2="332.4"/>
+<rect x="312" y="420.4" width="176" height="52.8"/>
+<circle cx="426.4" cy="319.2" r="35.2"/>
+<rect x="523.2" y="94.8" width="149.6" height="10.6"/>
+<rect x="87.6" y="275.2" width="35.2" height="88"/>
+</g>
+<polygon points="83.2,90.4 716.8,90.4 716.8,477.6 83.2,477.6" fill="none" stroke="#1b1b18" stroke-width="9" stroke-linejoin="miter"/>
+<line x1="285.6" y1="90.4" x2="285.6" y2="477.6" stroke="#1b1b18" stroke-width="5" stroke-linecap="square"/>
+<line x1="83.2" y1="266.4" x2="285.6" y2="266.4" stroke="#1b1b18" stroke-width="5" stroke-linecap="square"/>
+<rect x="523.2" y="85.4" width="158.4" height="10" fill="#fcfbf7"/>
+<path d="M523.2 85.4V95.4M681.6 85.4V95.4M523.2 88.4H681.6M523.2 92.4H681.6" stroke="#1b1b18" stroke-width="1" fill="none"/>
+<rect x="711.8" y="152" width="10" height="114.4" fill="#fcfbf7"/>
+<path d="M711.8 152H721.8M711.8 266.4H721.8M714.8 152V266.4M718.8 152V266.4" stroke="#1b1b18" stroke-width="1" fill="none"/>
+<rect x="78.2" y="134.4" width="10" height="79.2" fill="#fcfbf7"/>
+<path d="M78.2 134.4H88.2M78.2 213.6H88.2M81.2 134.4V213.6M85.2 134.4V213.6" stroke="#1b1b18" stroke-width="1" fill="none"/>
+<rect x="114" y="472.6" width="83.6" height="10" fill="#fcfbf7"/>
+<line x1="114" y1="477.6" x2="114" y2="394" stroke="#1b1b18" stroke-width="1.6"/>
+<path d="M197.6 477.6A83.6 83.6 0 0 0 114 394" stroke="#8a867b" stroke-width="1" fill="none"/>
+<rect x="197.6" y="263.4" width="70.4" height="6" fill="#fcfbf7"/>
+<line x1="197.6" y1="266.4" x2="197.6" y2="196" stroke="#1b1b18" stroke-width="1.6"/>
+<path d="M268 266.4A70.4 70.4 0 0 0 197.6 196" stroke="#8a867b" stroke-width="1" fill="none"/>
+<rect x="282.6" y="328" width="6" height="74.8" fill="#fcfbf7"/>
+<line x1="285.6" y1="402.8" x2="360.4" y2="402.8" stroke="#1b1b18" stroke-width="1.6"/>
+<path d="M285.6 328A74.8 74.8 0 0 1 360.4 402.8" stroke="#8a867b" stroke-width="1" fill="none"/>
+<g class="anker" fill="none">
+<circle data-geraet="rauchmelder" cx="435.2" cy="191.6" r="2"/>
+<circle data-geraet="kaffeemaschine" cx="322.6" cy="116.8" r="2"/>
+<circle data-geraet="waschbecken" cx="406.2" cy="116.8" r="2"/>
+<circle data-geraet="heizung" cx="598" cy="101" r="2"/>
+<circle data-geraet="haupthahn" cx="149.2" cy="255.8" r="2"/>
+<circle data-geraet="router" cx="105.2" cy="292.8" r="2"/>
+<circle data-geraet="dusche" cx="127.2" cy="134.4" r="2"/>
+<circle data-geraet="therme" cx="268" cy="178.4" r="2"/>
+</g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#56544d">
+<rect x="24" y="530" width="44" height="4" fill="#1b1b18"/><rect x="68" y="530" width="44" height="4" fill="none" stroke="#1b1b18" stroke-width="1"/>
+<text x="24" y="548">0</text><text x="112" y="548" text-anchor="middle">1 m</text>
+<path d="M760 516l6 18h-12z" fill="none" stroke="#1b1b18" stroke-width="1"/><text x="760" y="548" text-anchor="middle">N</text>
+</g>
+<defs><pattern id="schraffur" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f1ea"/><line x1="0" y1="0" x2="0" y2="6" stroke="#d6d1c3" stroke-width="1"/></pattern></defs>
+</svg>

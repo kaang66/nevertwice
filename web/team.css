@@ -1,0 +1,76 @@
+/* Team-Ansicht im Stil von revenue.arbio.com, wie die Gastseite: Schwarz, dunkle Flächen, Limette für "das ist dran", Rot nur für Notfall.
+   Die Namen aus stil.css drehen sich um wie in gast.css: --schwarz ist die Schrift, --weiss der Grund.
+   Gemeinsame Bausteine für alle drei Bereiche stehen hier; was nur ein Bereich braucht, steht in team-hilfe.css, team-zahlen.css, team-gedaechtnis.css. */
+body.t {
+  --schwarz: #f0f0ec; --weiss: #0e0e0d; --hell: #1c1c1a; --flaeche: #161615; --linie: #2a2a27; --linie-stark: #3a3a36;
+  --grau: #a3a3a0; --blass: #77776f; --feld-rand: #666660; --lime: #c8f25c; --lime-schrift: #c8f25c; --lime-flaeche: color-mix(in srgb, #c8f25c 85%, #0e0e0d); --lime-text: #0f0f0f; --alarm: #e0573f; --alarm-grund: #2a1714; --alarm-linie: #6b3329;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --leiste: 56px;
+  background: var(--weiss); color: var(--schwarz); font-size: 14px; font-variant-numeric: tabular-nums;
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* Knöpfe und Felder wie auf der Gastseite: Pille, dünne Linie, Limette für die eine Hauptaktion. */
+.t :is(button, .knopf) { min-height: 34px; border-radius: 999px; border: 1px solid #4a4a45; background: transparent; color: var(--schwarz); font: 400 13.5px/1.2 var(--schrift); padding: 7px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.t :is(button, .knopf):hover { background: var(--hell); }
+.t :is(button, .knopf).lime { background: var(--lime); border-color: var(--lime); color: var(--lime-text); }
+.t :is(button, .knopf).lime:hover { background: color-mix(in srgb, var(--lime) 88%, #000); }
+.t :is(button, .knopf).voll { background: var(--schwarz); border-color: var(--schwarz); color: var(--weiss); }
+.t button.leise { border-color: transparent; padding-inline: 4px; color: var(--grau); text-decoration: underline; text-underline-offset: 3px; background: none; }
+.t button.rot { background: var(--alarm-grund); border-color: var(--alarm-linie); color: var(--alarm); }
+.t :is(input[type="text"], input[type="search"], textarea, select) { background: var(--flaeche); color: var(--schwarz); border: 1px solid var(--feld-rand); border-radius: 12px; padding: 9px 12px; font: 14px/1.4 var(--schrift); width: 100%; }
+.t :is(input, textarea, select):focus { outline: none; border-color: var(--grau); }
+.t :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.t label { color: var(--blass); font-size: 12.5px; }
+.t a { color: inherit; }
+.t .grau { color: var(--grau); }
+.t .blass { color: var(--blass); }
+.t .mono { font-family: var(--mono); font-size: 0.92em; }
+/* Kleine Überschrift über Spalten und Gruppen, wie "WLAN" und "WOHNUNG" auf der Gastseite. */
+.t .eyebrow { font: 11.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--blass); }
+.t svg.ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#meldung { background: var(--hell); color: var(--schwarz); border: 1px solid var(--alarm-linie); border-left: 6px solid var(--alarm); border-radius: 12px; top: auto; bottom: 16px; }
+
+/* Helles Papier für die Arbeitsflächen in Gedächtnis und Zahlen, wie die Arbeitsfläche der Gasthilfe (team-hilfe.css .gh-arbeit).
+   Limette bleibt für Knöpfe und Flächen; als Schrift auf Papier wird sie zu dunklem Oliv, sonst ist sie nicht lesbar. */
+.t .gd-mitte, .t #zahlen {
+  --schwarz: #1b1b18; --weiss: #f3f1ea; --flaeche: #fcfbf7; --hell: #e8e4d9; --linie: #dcd8cc; --linie-stark: #c4bfb1; --feld-rand: #a9a496;
+  --grau: #56544d; --blass: #67645c; --lime-schrift: #4a6800; --lime-flaeche: #9bc42a;
+  --alarm: #b3321b; --alarm-grund: #f8dcd4; --alarm-linie: #e5b0a4;
+  background: var(--weiss); color: var(--schwarz);
+}
+
+/* Kopfleiste: Marke, vier Reiter, rechts Sprache und Neustart. Bleibt immer stehen. */
+.t .leiste { flex: none; height: var(--leiste); display: flex; align-items: center; gap: 28px; padding: 0 20px; border-bottom: 1px solid var(--linie); }
+.t .marke { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--schwarz); }
+.t .marke svg.wm { height: 17px; width: auto; display: block; align-self: center; }
+.t .marke small { font: 13px/1 var(--schrift); color: var(--blass); }
+.t .reiter { display: flex; gap: 4px; height: 100%; }
+.t .reiter a { display: flex; align-items: center; gap: 7px; padding: 0 12px; text-decoration: none; color: var(--grau); font-size: 14.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.t .reiter a:hover { color: var(--schwarz); }
+.t .reiter a[aria-current] { color: var(--schwarz); border-bottom-color: var(--lime); }
+.t #z-grundriss:not(:empty) { background: var(--alarm); color: #fff; }
+.t .reiter .zahl:not(:empty) { font: 12px/1 var(--mono); color: var(--lime-text); background: var(--lime); border-radius: 999px; padding: 3px 7px; }
+/* Rechts: Sprache und der Neustart für die Vorführung. Alles leise. */
+.t .leiste .rechts { margin-left: auto; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.t .leiste #neu { min-height: 0; padding: 4px 2px; font-size: 12.5px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .t .leiste { gap: 10px; padding: 0 10px; }
+  .t .leiste .rechts { gap: 8px; }
+  .t .reiter a { padding: 0 6px; font-size: 13.5px; }
+  .t .marke small { display: none; }
+}
+/* Unter 560 px passt der Neustart nicht mehr in die Leiste. Zurückgesetzt wird vor der Vorführung auf der breiten Seite. */
+@media (max-width: 560px) { .t .leiste #neu { display: none; } }
+
+/* Notfall-Leiste: über allem, die einzige rote Fläche. */
+.t #alarm { flex: none; background: var(--alarm-grund); border-bottom: 1px solid var(--alarm-linie); color: var(--schwarz); padding: 0 20px; }
+.t #alarm p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 9px 0; }
+.t #alarm p + p { border-top: 1px solid var(--alarm-linie); }
+.t #alarm b { color: var(--alarm); }
+.t #alarm .tu { margin-left: auto; display: flex; gap: 8px; }
+.t #alarm .punkt { width: 9px; height: 9px; border-radius: 50%; background: var(--alarm); }
+
+/* Jeder Bereich füllt den Rest des Fensters und scrollt in seinen eigenen Spalten. */
+.t main { flex: 1; min-height: 0; }
+.t .bereich { height: 100%; min-height: 0; }

@@ -1,0 +1,258 @@
+/* Gasthilfe: zwei Zonen. Links die Liste auf dunkler Fläche, rechts das Ausgewählte auf hellem, warmem Papier, wie die helle Seite von revenue.arbio.com.
+   Farbe nur für den Zustand und die eine Hauptaktion: Notfall rot, braucht euch Bernstein, bei dir Limette, bei jemand anderem neutral, beim Assistenten kühl, erledigt blass.
+   Abstände 4, 8, 12, 16, 24, 40 px. Schrift: 28 Titel, 19 Meldung, 14.5 Text, 13 Nebeninfo, 12.5 Überschriften klein. Kleine graue Schrift hat überall mindestens 4,5:1. */
+.t .gh { --rand: 40px; --label: 150px; height: 100%; display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0; }
+.t .rot { color: var(--c-nf); }
+.t .gh-zl, .t .gh-liste { min-width: 0; }
+
+/* Die Liste: etwas heller als die Kopfleiste, damit sie als eigene Fläche steht. */
+.t .gh-liste {
+  --weiss: #1a1a18; --flaeche: #242422; --hell: #262624; --linie: #2e2e2b; --feld-rand: #4a4945; --grau: #b2b1aa; --blass: #8f8e87;
+  --c-nf: #ff7b63; --c-offen: #f2b84b; --c-dran: #c8f25c; --c-anderer: #e2e0d8; --c-assi: #9fbad0; --c-leise: #8f8e87;
+  background: var(--weiss); display: flex; flex-direction: column; min-height: 0;
+}
+/* Die Arbeitsfläche: helles Papier, dunkle Schrift. Die Namen drehen sich wieder um wie in stil.css. */
+.t .gh-arbeit {
+  --schwarz: #1b1b18; --weiss: #f3f1ea; --flaeche: #fcfbf7; --hell: #e8e4d9; --linie: #dcd8cc; --linie-stark: #c4bfb1; --feld-rand: #a9a496;
+  --grau: #56544d; --blass: #67645c;
+  --c-nf: #b3321b; --c-offen: #8a5a00; --c-dran: #4a6800; --c-anderer: #3d3c37; --c-assi: #2c5470; --c-leise: #67645c;
+  --balken-nf: #d6452f; --balken-offen: #dfa12e; --balken-dran: #9bc42a;
+  background: var(--weiss); color: var(--schwarz); min-height: 0; overflow: hidden;
+}
+.t .gh-arbeit :focus-visible { outline-color: var(--schwarz); }
+.t .gh-arbeit :is(button, .knopf) { border-color: #8d897c; }
+.t .gh-arbeit :is(button, .knopf).lime { border-color: var(--balken-dran); font-weight: 500; }
+.t .gh-arbeit button.leise { border-color: transparent; }
+.t :is(.gh-gruppen, .gh-mitte) { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.t .gh-mitte { height: 100%; }
+
+/* ---------- Links: die Liste ---------- */
+.t .gh-oben { flex: none; padding: 14px 14px 0; }
+.t .gh-suche { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--flaeche); border: 1px solid var(--feld-rand); border-radius: 10px; color: var(--blass); }
+.t .gh-suche:focus-within { border-color: var(--grau); }
+.t .gh-suche input[type="search"] { border: 0; background: none; padding: 9px 0; min-width: 0; }
+.t .gh-suche input::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); cursor: pointer; }
+/* Was die Liste zeigt: drei Wörter wie Reiter, kein Knopf-Rahmen. */
+.t .gh-ansicht { display: flex; gap: 20px; padding: 0 4px; margin-top: 10px; border-bottom: 1px solid var(--linie); }
+.t .gh-ansicht button { min-height: 0; border: 0; border-radius: 0; padding: 9px 0 10px; background: none; color: var(--grau); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 13.5px; }
+.t .gh-ansicht button:hover { background: none; color: var(--schwarz); }
+.t .gh-ansicht button[aria-pressed="true"] { color: var(--schwarz); border-bottom-color: var(--schwarz); }
+.t .gh-ansicht button span { font: 11.5px/1 var(--mono); color: var(--blass); }
+
+.t .gh-gruppen { flex: 1; padding: 6px 0 24px; }
+.t .gh-gr + .gh-gr { margin-top: 14px; }
+.t .gh-gk { display: flex; align-items: baseline; gap: 8px; padding: 12px 16px 6px; font-size: 12.5px; font-weight: 500; color: var(--grau); letter-spacing: 0; }
+.t .gh-gk .zahl { font: 12px/1 var(--mono); color: var(--blass); }
+.t .gh-leer { padding: 4px 16px 12px; color: var(--blass); font-size: 13px; }
+.t .gh-nichts { padding-top: 16px; line-height: 1.5; }
+
+/* Jede Zeile gleich gebaut: Ort und Gast mit Zeit, darunter worum es geht und rechts der Zustand mit seinem Farbpunkt. */
+.t .gh-z { display: grid; gap: 4px; padding: 10px 16px 11px 13px; border-left: 3px solid transparent; text-decoration: none; color: var(--schwarz); }
+.t .gh-z:hover { background: var(--hell); }
+.t .gh-z.nf { border-left-color: var(--c-nf); }
+/* Die gewählte Zeile hat schon die Farbe der Arbeitsfläche: Man sieht, was rechts offen ist. */
+.t .gh-liste .gh-z.an {
+  --schwarz: #1b1b18; --grau: #56544d; --blass: #67645c;
+  --c-nf: #b3321b; --c-offen: #8a5a00; --c-dran: #4a6800; --c-anderer: #3d3c37; --c-assi: #2c5470; --c-leise: #67645c;
+  background: #f3f1ea;
+}
+.t .gh-z :is(.z1, .z2) { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.t .gh-z .z1 b { flex: 0 1 auto; min-width: 0; font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t .gh-z .z1 b:last-child { flex: 1 1 auto; }
+.t .gh-z time { flex: none; margin-left: auto; font: 12px/1 var(--mono); color: var(--blass); }
+.t .gh-z .was { flex: 1; min-width: 0; font-size: 13px; color: var(--grau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t .gh-z .st { flex: none; display: inline-flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--c-leise); }
+.t .gh-z .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; align-self: center; }
+.t .gh-z .st.leise::before { background: none; box-shadow: inset 0 0 0 1px currentColor; }
+.t .gh-z .st.nf { color: var(--c-nf); font-weight: 500; }
+.t .gh-z .st.offen { color: var(--c-offen); }
+.t .gh-z .st.dran { color: var(--c-dran); font-weight: 500; }
+.t .gh-z .st.anderer { color: var(--c-anderer); }
+.t .gh-z .st.assi { color: var(--c-assi); }
+/* Hat sich gerade von selbst geändert: ein Limettenpunkt vor der Zeit, nach sieben Sekunden wieder weg. Keine Bewegung. */
+.t .gh-z.frisch .z1::after { content: ""; order: 1; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); flex: none; align-self: center; margin-left: auto; }
+.t .gh-z.frisch time { order: 2; margin-left: 0; }
+
+/* ---------- Rechts: das Ausgewählte ---------- */
+/* Der Kopf bleibt beim Scrollen oben stehen, damit Knöpfe und der nächste Schritt immer am selben Platz sind. */
+.t .gh-kopf { position: sticky; top: 0; z-index: 2; background: var(--weiss); padding: 28px var(--rand) 20px; border-bottom: 1px solid var(--linie); }
+.t .gh-kz { display: flex; align-items: flex-start; gap: 24px; }
+.t .gh-kt { flex: 1; min-width: 0; }
+.t .gh-ober { font-size: 12.5px; color: var(--grau); }
+.t .gh-ober .mono { font-size: 12px; }
+.t .gh-plan { margin-left: 14px; color: var(--grau); text-underline-offset: 3px; text-decoration-color: var(--linie-stark); }
+.t .gh-plan:hover { color: var(--schwarz); text-decoration-color: currentColor; }
+.t .gh-kt h2 { margin-top: 4px; font-size: 28px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
+.t .gh-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin-top: 12px; font-size: 13.5px; color: var(--grau); }
+/* Der Punkt steht hinter jedem Teil, damit eine umgebrochene Zeile nicht mit "·" anfängt. */
+.t .gh-meta > span:not(:last-child)::after { content: "·"; margin: 0 9px; color: var(--blass); }
+.t .gh-meta > span:first-child::after { content: ""; margin: 0 5px; }
+.t .gh-meta b { font-weight: 500; color: var(--schwarz); }
+.t .gh-meta a { text-underline-offset: 3px; text-decoration-color: var(--linie-stark); }
+.t .gh-meta a:hover { text-decoration-color: currentColor; }
+.t .gh-tu { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; max-width: 55%; padding-top: 4px; }
+
+/* Zustand als Schild: kleine Fläche mit Farbe, eckig, kein Abzeichen. */
+.t .gh-zu { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12.5px; font-weight: 500; line-height: 1.3; background: #e4e0d5; color: var(--c-anderer); }
+.t .gh-zu.nf { background: #f8dcd4; color: #9a2914; }
+.t .gh-zu.offen { background: #f5e1b5; color: #6b4600; }
+.t .gh-zu.dran { background: var(--lime); color: #1b1b18; }
+.t .gh-zu.assi { background: #dce6ee; color: #284a61; }
+.t .gh-zu:is(.leise, .zu) { background: none; color: var(--blass); padding-inline: 0; font-weight: 400; }
+
+/* Als Nächstes: ein Satz, mit der Farbe des Zustands als Balken davor. */
+.t .gh-jetzt { margin-top: 18px; padding: 11px 16px 12px; border-left: 4px solid var(--linie-stark); background: var(--flaeche); font-size: 15px; line-height: 1.45; max-width: 760px; }
+.t .gh-jetzt a { text-underline-offset: 3px; }
+.t .gh-jetzt.nf { border-left-color: var(--balken-nf); }
+.t .gh-jetzt.offen { border-left-color: var(--balken-offen); }
+.t .gh-jetzt.dran { border-left-color: var(--balken-dran); }
+
+/* Abgeben oder schließen: eine schmale Leiste unter dem Kopf. */
+.t .gh-mehr { display: grid; gap: 8px; padding: 16px var(--rand); border-bottom: 1px solid var(--linie); background: var(--hell); }
+.t .gh-reihe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; max-width: 560px; }
+
+/* Die Meldung des Gastes: groß, ohne Rahmen. */
+.t .gh-meldung { display: grid; gap: 18px; padding: 28px var(--rand) 24px; max-width: calc(720px + 2 * var(--rand)); }
+.t .gh-meldung blockquote { font-size: 19px; line-height: 1.4; letter-spacing: -0.005em; }
+.t .gh-meldung cite { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: var(--blass); }
+
+/* Abschnitte: links eine kleine graue Überschrift, rechts der Inhalt. */
+.t .gh-ab { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: 16px; padding: 10px 0; }
+.t .gh-mitte > .gh-ab { padding: 20px var(--rand); border-top: 1px solid var(--linie); }
+.t .gh-lab { font-size: 12.5px; font-weight: 400; color: var(--grau); padding-top: 2px; letter-spacing: 0; line-height: 1.4; }
+.t .gh-inhalt { display: grid; gap: 8px; max-width: 68ch; line-height: 1.5; font-size: 14px; }
+.t .gh-inhalt a { text-underline-offset: 3px; text-decoration-color: var(--linie-stark); }
+.t .gh-punkte li { position: relative; padding-left: 14px; }
+.t .gh-punkte li + li { margin-top: 2px; }
+.t .gh-punkte li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 5px; height: 1px; background: var(--grau); }
+.t .gh-ol { padding-left: 20px; list-style: decimal; }
+.t .gh-ol li + li { margin-top: 3px; }
+.t .gh-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+
+/* Lösen: ein eigenes Blatt unter der Meldung, erst nach Klick da. */
+.t .gh-loesen { display: grid; gap: 12px; margin: 0 var(--rand) 8px; padding: 20px 22px 22px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 6px; max-width: 760px; }
+.t .gh-werkzeug { display: flex; flex-wrap: wrap; gap: 8px; }
+.t .gh-hb { display: grid; gap: 10px; padding: 12px 0; border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); }
+.t .gh-loesen form { display: grid; gap: 8px; }
+.t .gh-loesen label { margin-top: 4px; color: var(--grau); font-size: 13px; }
+.t .gh-art { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.t .gh-loesen .gh-art label { margin: 0; display: flex; align-items: center; gap: 7px; color: var(--schwarz); font-size: 14px; }
+.t .gh-art input { accent-color: var(--balken-dran); }
+.t .gh-frei { display: grid; gap: 8px; padding: 4px var(--rand) 20px; max-width: calc(720px + 2 * var(--rand)); line-height: 1.5; }
+.t .gh-treffer { display: grid; gap: 12px; }
+.t .gh-treffer li { display: grid; gap: 3px; justify-items: start; }
+.t .gh-treffer p { color: var(--grau); font-size: 13.5px; }
+.t .gh-verlauf li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; font-size: 13px; color: var(--grau); }
+.t .gh-verlauf li + li { margin-top: 3px; }
+.t .gh-verlauf time { font: 12px/1.6 var(--mono); color: var(--blass); }
+.t .gh-verlauf b { font-weight: 500; color: var(--schwarz); }
+.t .platz { font-style: normal; color: var(--grau); border: 1px solid var(--linie-stark); border-radius: 4px; padding: 0 4px; font-size: 0.92em; }
+
+/* Mehr: ein leiser Textknopf, darunter alles Weitere in ruhigen Zeilen ohne Linien. */
+.t .gh-klapp { padding: 8px var(--rand) 28px; }
+.t .gh-mitte > .gh-klapp { border-top: 1px solid var(--linie); padding-top: 14px; }
+.t .gh-auf { min-height: 0 !important; padding: 4px 0 !important; border: 0 !important; background: none !important; color: var(--grau) !important; font-size: 13.5px !important; gap: 8px; }
+.t .gh-auf::before { content: "+"; display: inline-block; width: 12px; font: 15px/1 var(--mono); color: var(--blass); }
+.t .gh-auf[aria-expanded="true"]::before { content: "–"; }
+.t .gh-auf:hover { color: var(--schwarz) !important; }
+.t .gh-klappinhalt { margin-top: 10px; display: grid; max-width: 860px; }
+.t .gh-schritt .gh-klapp { padding: 0; }
+
+/* Ein offener Regel-Vorschlag: der nächste Schritt, deshalb ein eigenes Blatt mit Limettenbalken. */
+.t .gh-schritt { margin: 24px var(--rand) 4px; padding: 20px 22px; background: var(--flaeche); border: 1px solid var(--linie); border-left: 4px solid var(--balken-dran); border-radius: 6px; display: grid; gap: 12px; max-width: 760px; }
+.t .gh-schritt h3 { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.t .gh-dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 7px 14px; font-size: 14px; line-height: 1.5; }
+.t .gh-dl dt { color: var(--grau); font-size: 13px; padding-top: 1px; }
+.t .gh-weg s { text-decoration-thickness: 1px; color: var(--grau); }
+.t .gh-weg s + s { margin-left: 10px; }
+.t .gh-rueck { display: grid; gap: 6px; margin-top: 6px; }
+
+/* Was aus dem Ticket gelernt wurde: eine schmale Zeile direkt unter dem Kopf. */
+.t .gh-gelernt { margin: 20px var(--rand) 0; padding: 11px 16px; border-left: 4px solid var(--balken-dran); background: var(--flaeche); line-height: 1.5; max-width: 760px; }
+.t .gh-gelernt b { font-weight: 500; }
+.t .gh-gelernt.nein { border-left-color: var(--linie-stark); }
+.t .gh-gelernt a { text-underline-offset: 3px; }
+
+/* Gespräch: wie im Assistenten der Gastseite. Gast rechts dunkel, Assistent und Team links hell. */
+.t .gh-chat { display: flex; flex-direction: column; gap: 10px; padding: 24px var(--rand); max-width: calc(820px + 2 * var(--rand)); }
+.t .gh-n { max-width: min(78%, 560px); padding: 9px 13px 10px; border-radius: 14px; line-height: 1.45; font-size: 14.5px; display: grid; gap: 4px; }
+.t .gh-n.gast { align-self: flex-end; background: #1b1b18; color: #f3f1ea; border-radius: 14px 14px 4px 14px; }
+.t .gh-n:is(.agent, .team) { align-self: flex-start; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 14px 14px 14px 4px; }
+.t .gh-n.team { border-color: var(--feld-rand); }
+.t .gh-n.notfall { background: #f8dcd4; border-color: #e5b0a4; color: #1b1b18; }
+.t .gh-nk { display: flex; align-items: baseline; gap: 8px; font-size: 12px; }
+.t .gh-nk b { font-weight: 500; }
+.t .gh-n.team .gh-nk b { color: var(--c-dran); }
+.t .gh-nk time { margin-left: auto; font: 11.5px/1 var(--mono); opacity: 0.75; }
+.t .gh-n ol { padding-left: 18px; list-style: decimal; }
+.t .gh-n img { display: block; width: 160px; max-width: 100%; height: auto; border-radius: 10px; }
+.t .gh-de { font-size: 13px; color: var(--grau); border-top: 1px solid var(--linie); padding-top: 5px; }
+.t .gh-n.gast .gh-de { color: #c9c6bc; border-color: #3a3a36; }
+.t .gh-vorschlag { display: grid; gap: 4px; justify-items: start; padding: 12px 14px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 6px; }
+.t .gh-vorschlag ol { padding-left: 18px; list-style: decimal; }
+.t .gh-vorschlag button { margin-top: 4px; }
+/* Das Antwortfeld klebt unten, auch wenn man im Verlauf nach oben scrollt. */
+.t .gh-antwort { position: sticky; bottom: 0; z-index: 1; display: grid; gap: 6px; padding: 12px var(--rand) 16px; background: var(--weiss); border-top: 1px solid var(--linie-stark); }
+.t .gh-antwort-z { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; max-width: 820px; }
+.t .gh-antwort textarea { resize: vertical; min-height: 44px; max-height: 40vh; }
+
+/* Wohnung: wer da ist und wer kommt, dann was hier gemeldet ist. */
+.t .gh-belegt { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 16px; padding: 24px var(--rand) 8px; font-size: 14.5px; line-height: 1.45; }
+.t .gh-belegt dt { color: var(--grau); font-size: 13px; padding-top: 1px; }
+.t .gh-belegt b { font-weight: 500; }
+.t .gh-hier { padding: 16px var(--rand) 20px; display: grid; gap: 6px; max-width: calc(760px + 2 * var(--rand)); }
+.t .gh-zl { margin: 0 -16px 0 -16px; }
+
+.t .gh-ruhe { padding: 48px var(--rand); display: grid; gap: 8px; color: var(--grau); max-width: 52ch; }
+
+/* Verweise unter "Mehr": Nummer und Name, darunter klein der Zustand. */
+.t .gh-kw { display: grid; gap: 2px; font-size: 14px; }
+.t .gh-kw + .gh-kw { margin-top: 8px; }
+.t .gh-kw a { text-decoration: none; }
+.t .gh-kw a:hover b { text-decoration: underline; }
+.t .gh-kw b { font-weight: 500; }
+.t .gh-kw .grau { font-size: 13px; }
+.t .gh-ref { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; padding: 5px 8px; margin: 0 -8px; border-radius: 4px; text-decoration: none; font-size: 14px; max-width: 560px; }
+.t .gh-ref:hover { background: var(--hell); }
+.t .gh-ref .mono { color: var(--grau); font-size: 12px; padding-top: 2px; }
+.t .gh-ref > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t .gh-ref small { grid-column: 2; font-size: 12.5px; color: var(--blass); }
+.t .gh-gs { display: grid; gap: 6px; font-size: 13.5px; max-width: 420px; }
+.t .gh-stufen { display: flex; gap: 4px; list-style: none; padding: 0; }
+.t .gh-stufen li { flex: 1; padding-top: 6px; border-top: 2px solid var(--linie-stark); font-size: 12px; color: var(--blass); }
+.t .gh-stufen li.da { border-top-color: var(--schwarz); color: var(--schwarz); }
+.t .gh-stufen time { display: block; font: 11.5px/1.3 var(--mono); color: var(--blass); }
+
+@media (max-width: 1240px) {
+  .t .gh { grid-template-columns: 300px minmax(0, 1fr); --rand: 28px; --label: 130px; }
+}
+/* Mittelgroß und niedrig, z. B. 800 x 600: kleinerer Kopf, und er scrollt mit, damit unter ihm Platz bleibt. */
+@media (max-width: 1000px) {
+  .t .gh { --rand: 22px; }
+  .t .gh-kopf { padding-top: 18px; padding-bottom: 14px; }
+  .t .gh-kt h2 { font-size: 22px; }
+  .t .gh-jetzt { margin-top: 12px; padding: 9px 12px 10px; font-size: 14px; }
+  .t .gh-meldung { padding-top: 20px; padding-bottom: 18px; }
+  .t .gh-meldung blockquote { font-size: 17px; }
+}
+@media (max-height: 700px) { .t .gh-kopf { position: static; } }
+
+/* Ganz schmal, z. B. in der dritten Spalte der Bühne: eine Spalte. Oben ein Streifen mit der Liste, darunter das Ausgewählte.
+   Die kleinen Überschriften stehen dann über dem Inhalt statt links daneben. */
+@media (max-width: 760px) {
+  .t .gh { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, auto) minmax(0, 1fr); --rand: 16px; }
+  .t .gh-liste { max-height: 34vh; border-bottom: 1px solid #000; }
+  .t .gh-oben { padding: 8px 12px 0; }
+  .t .gh-gk { padding-top: 8px; }
+  .t .gh-ab, .t .gh-dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .t .gh-dl dd + dt { margin-top: 8px; }
+  .t .gh-kopf { padding-top: 16px; padding-bottom: 14px; }
+  .t .gh-kz { flex-direction: column; gap: 12px; }
+  .t .gh-tu { max-width: none; justify-content: flex-start; padding-top: 0; }
+  .t .gh-kt h2 { font-size: 22px; }
+  .t .gh-jetzt { margin-top: 12px; font-size: 14px; }
+  .t .gh-meldung { padding-top: 20px; }
+  .t .gh-meldung blockquote { font-size: 17px; }
+  .t .gh-loesen, .t .gh-schritt { padding: 14px; }
+  .t .gh-n { max-width: 88%; }
+}

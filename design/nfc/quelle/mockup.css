@@ -1,0 +1,12 @@
+/* Mockups fuer das Werbevideo. Massstab ueber --mm (Pixel pro Millimeter). */
+html, body { margin: 0; }
+body { width: 1080px; height: 1920px; overflow: hidden; position: relative; font-family: "Helvetica Neue", Helvetica, sans-serif; }
+
+/* Druckteil ohne Beschnitt zeigen: SVG ist 2 mm groesser auf jeder Seite */
+.teil { position: absolute; overflow: hidden; width: calc(var(--w) * var(--mm)); height: calc(var(--h) * var(--mm)); }
+.teil img { display: block; width: calc((var(--w) + 4) * var(--mm)); height: calc((var(--h) + 4) * var(--mm)); margin: calc(-2 * var(--mm)) 0 0 calc(-2 * var(--mm)); }
+
+.karte { --w: 50; --h: 70; border-radius: calc(3 * var(--mm));
+  box-shadow: 0 1px 1px rgba(0,0,0,.22), 0 10px 24px rgba(40,30,20,.20); }
+.sticker { --w: 120; --h: 120; border-radius: calc(4.5 * var(--mm));
+  box-shadow: 1px 2px 0 rgba(0,0,0,.18), 0 8px 16px rgba(0,0,0,.14); }

@@ -1,0 +1,6 @@
+.env
+node_modules/
+*.db
+.DS_Store
+daten/zustand.json
+design/nfc/quelle/schrift/

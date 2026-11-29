@@ -1,0 +1,126 @@
+{
+  "_so_gehts": "Ein Eintrag ist {\"was\": \"…\", \"wer\": \"Kaan\" oder \"Claude\", \"notiz\": \"…\"}. Neu: Zeile in fertig, laeuft oder offen einfügen. Weiter: Zeile in die nächste Gruppe verschieben. Partner: {\"name\": \"…\", \"stand\": \"drin\" | \"Adapter da\" | \"nicht eingebaut\", \"notiz\": \"…\"}; nur \"drin\" zählt für die Pflicht. Keine Keys, Passwörter oder Codes eintragen, die Seite ist im WLAN sichtbar.",
+  "fertig": [
+    {
+      "was": "Demo läuft auf Arbios echten Daten",
+      "wer": "Claude",
+      "notiz": "10 Wohnungen, Heizungsgeschichte Sarah, Daniel, Anna"
+    },
+    {
+      "was": "227 Tests grün",
+      "wer": "Claude",
+      "notiz": ""
+    },
+    {
+      "was": "Gemini erkennt Englisch und Türkisch",
+      "wer": "Claude",
+      "notiz": "freier Key, übersetzt mit"
+    },
+    {
+      "was": "Tavily- und Gradium-Adapter",
+      "wer": "Claude",
+      "notiz": "warten auf Keys"
+    },
+    {
+      "was": "Notfall-Knopf, Terminal, Playbook, Beispielfoto",
+      "wer": "Claude",
+      "notiz": ""
+    },
+    {
+      "was": "Umbenannt in NeverTwice",
+      "wer": "Claude",
+      "notiz": "Startseite, Team, README; Teamname offiziell eingetragen"
+    },
+    {
+      "was": "Tavily und Gradium in der Demo",
+      "wer": "Claude",
+      "notiz": "echte Keys, Sprechen-Knopf nimmt jetzt echt auf"
+    }
+  ],
+  "laeuft": [
+    {
+      "was": "Partner-Credits auf dem offiziellen Weg holen",
+      "wer": "Claude",
+      "notiz": "neuer Chat, pro Partner nach Anleitung"
+    },
+    {
+      "was": "Google-Hackathon-Konto in Chrome anmelden",
+      "wer": "Kaan",
+      "notiz": "Zugang in der Mail von Amit Vadi"
+    }
+  ],
+  "offen": [
+    {
+      "was": "Sprechen-Knopf mit echter Stimme ausprobieren",
+      "wer": "Kaan",
+      "notiz": "localhost:4181/w/lindenhof-loft-31 in Chrome"
+    },
+    {
+      "was": "Vierten Partner einbauen",
+      "wer": "Claude",
+      "notiz": "Vorschlag Vonage: SMS ans Team bei neuem Ticket"
+    },
+    {
+      "was": "Öffentliches Repo vorbereiten",
+      "wer": "Claude",
+      "notiz": "ohne Keys und Codes, ein sauberer Start-Commit"
+    },
+    {
+      "was": "Video aufnehmen",
+      "wer": "Kaan",
+      "notiz": "2 Minuten"
+    },
+    {
+      "was": "Abgabe",
+      "wer": "Kaan",
+      "notiz": "bis So 14:00"
+    }
+  ],
+  "partner": [
+    {
+      "name": "Google DeepMind (Gemini)",
+      "stand": "drin",
+      "notiz": "freier Key"
+    },
+    {
+      "name": "Arbio (Daten)",
+      "stand": "drin",
+      "notiz": ""
+    },
+    {
+      "name": "Tavily",
+      "stand": "drin",
+      "notiz": "live getestet, Hackathon-Credits eingelöst"
+    },
+    {
+      "name": "Gradium",
+      "stand": "drin",
+      "notiz": "live getestet, Hackathon-Credits noch prüfen"
+    },
+    {
+      "name": "Vonage",
+      "stand": "nicht eingebaut",
+      "notiz": "Vorschlag: SMS ans Team"
+    },
+    {
+      "name": "ClickHouse",
+      "stand": "nicht eingebaut",
+      "notiz": ""
+    },
+    {
+      "name": "Distil",
+      "stand": "nicht eingebaut",
+      "notiz": ""
+    },
+    {
+      "name": "F13",
+      "stand": "nicht eingebaut",
+      "notiz": ""
+    },
+    {
+      "name": "Aikido",
+      "stand": "nicht eingebaut",
+      "notiz": ""
+    }
+  ]
+}

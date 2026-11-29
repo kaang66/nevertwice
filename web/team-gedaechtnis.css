@@ -1,0 +1,213 @@
+/* Gedächtnis wie Obsidian: links der Dateibaum, unten darin der Knopf zum Assistenten. Rechts eine freie Fläche mit Graph oder Notiz.
+   Der Chat liegt nur auf Abruf als Feld unten über der Fläche. Limette nur für Links, "löst allein" und die eine Hauptaktion. */
+.t #gedaechtnis .gd { display: grid; grid-template-columns: 272px minmax(0, 1fr); height: 100%; min-height: 0; }
+/* Zahlen in der Schrift des Textes, nur gleich breit. In Mono wirkt das Leerzeichen vor % doppelt. */
+.t #gedaechtnis .zahl { font-variant-numeric: tabular-nums; }
+.t #gedaechtnis .klein { font-size: 12.5px; }
+.t #gedaechtnis .alarm { color: var(--alarm); }
+.t #gedaechtnis .kenn { font: 11.5px/1 var(--mono); color: var(--blass); margin-right: 8px; }
+.t #gedaechtnis svg.passer { width: 14px; height: 14px; vertical-align: -2px; color: var(--grau); }
+.t #gedaechtnis .platz { font-style: normal; border-bottom: 1px dashed var(--blass); }
+
+/* ---------- Links: Dateibaum ---------- */
+.t .gd-baum { border-right: 1px solid var(--linie); display: flex; flex-direction: column; min-height: 0; background: var(--flaeche); }
+.t .gd-baum-kopf { flex: none; display: flex; gap: 6px; padding: 12px 12px 10px; border-bottom: 1px solid var(--linie); }
+.t .gd-baum-kopf input { flex: 1; min-width: 0; padding: 7px 11px; font-size: 13px; border-radius: 999px; }
+.t .gd-graphknopf { padding: 6px 11px !important; font-size: 13px !important; }
+.t .gd-graphknopf[aria-pressed="true"] { background: var(--schwarz); border-color: var(--schwarz); color: var(--weiss); }
+.t .gd-baum-liste { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px 32px; }
+.t .gd-ordner { margin-top: 8px; }
+.t button.gd-ordnerkopf { width: 100%; min-height: 34px; border: 0; border-radius: 8px; padding: 5px 8px; justify-content: flex-start; gap: 8px; color: var(--grau); font-size: 13.5px; }
+.t button.gd-ordnerkopf svg.ic { width: 14px; height: 14px; color: var(--blass); }
+.t button.gd-ordnerkopf .zahl { margin-left: auto; color: var(--blass); font-size: 11.5px; }
+.t .gd-ordner.dran button.gd-ordnerkopf { color: var(--schwarz); }
+.t .gd-ordner.dran button.gd-ordnerkopf .zahl { color: var(--lime-text); background: var(--lime); border-radius: 999px; padding: 2px 7px; }
+.t .gd-ordner ul { margin: 2px 0 8px 15px; padding-left: 2px; border-left: 1px solid var(--linie); }
+.t .gd-unter { font: 10.5px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--blass); padding: 12px 10px 5px; }
+.t a.gd-datei { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; margin: 1px 0 1px 4px; border-radius: 7px; text-decoration: none; color: var(--grau); font-size: 13.5px; line-height: 1.4; }
+.t a.gd-datei:hover { background: var(--hell); color: var(--schwarz); }
+.t a.gd-datei[aria-current] { background: var(--hell); color: var(--schwarz); box-shadow: inset 2px 0 0 var(--lime-schrift); }
+/* Höchstens zwei Zeilen: lange Titel unterscheiden sich oft erst am Ende (Haus, Fehlercode). */
+.t a.gd-datei .t { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.t a.gd-datei .r { flex: none; font: 11px/1 var(--mono); color: var(--blass); }
+.t a.gd-datei .r svg.ic { width: 12px; height: 12px; }
+.t a.gd-datei.an .r { color: var(--lime-schrift); }
+.t a.gd-datei.still { color: var(--blass); text-decoration: line-through; text-decoration-color: var(--linie-stark); }
+.t a.gd-datei.haus { color: var(--schwarz); }
+.t a.gd-datei.tief { padding-left: 22px; }
+.t a.gd-datei.start { margin: 0 0 10px; padding: 8px 10px; align-items: center; color: var(--schwarz); }
+.t a.gd-datei.start svg.ic { width: 14px; height: 14px; color: var(--blass); }
+.t .gd-baum-leer { padding: 4px 12px 10px 26px; color: var(--blass); font-size: 12.5px; }
+/* Unten im Baum, fest: der Weg zum Assistenten. Ruhig, eine Linie darüber, kein Kasten. */
+.t .gd-baum-fuss { flex: none; border-top: 1px solid var(--linie); padding: 12px 12px 14px; }
+.t button.gd-chatknopf { width: 100%; justify-content: flex-start; text-align: left; padding-inline: 14px; white-space: nowrap; }
+.t button.gd-chatknopf[aria-expanded="true"] { background: var(--schwarz); border-color: var(--schwarz); color: var(--weiss); }
+
+/* ---------- Mitte: Kopf und Notiz ---------- */
+.t .gd-mitte { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.t .gd-kopf { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 20px 8px 12px; border-bottom: 1px solid var(--linie); }
+.t .gd-nav { display: flex; gap: 2px; flex: none; }
+.t .gd-nav button { min-height: 30px; width: 30px; padding: 0; border-color: transparent; }
+.t .gd-nav button:disabled { opacity: 0.3; }
+.t .gd-pfad { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.t .gd-pfad b { font-weight: 500; }
+.t .gd-tun { flex: none; display: flex; gap: 6px; align-items: center; }
+.t .gd-gesperrt { display: inline-flex; align-items: center; gap: 6px; font: 12px/1 var(--mono); color: var(--alarm); border: 1px solid var(--alarm-linie); border-radius: 999px; padding: 8px 12px; }
+.t .gd-gesperrt svg.ic { width: 13px; height: 13px; }
+.t .gd-inhalt { flex: 1; min-height: 0; overflow-y: auto; }
+.t .gd-inhalt.voll { overflow: hidden; }
+.t .gd-notiz { max-width: 820px; padding: 44px 64px 120px; }
+.t .gd-notiz h1 { font-size: 30px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 26px; max-width: 30ch; }
+.t .gd-notiz h2 { font-size: 16px; font-weight: 500; margin-bottom: 12px; display: flex; gap: 8px; align-items: baseline; }
+.t .gd-notiz h2 .zahl, .t .gd-notiz h3 .zahl { color: var(--blass); font-weight: 400; }
+.t .gd-notiz h2 .grau { font-weight: 400; font-size: 13px; }
+.t .gd-notiz h3 { font-size: 13.5px; font-weight: 500; margin: 20px 0 8px; }
+.t .gd-notiz h3.eyebrow { font-weight: 400; display: flex; align-items: center; gap: 6px; margin-top: 22px; }
+.t .gd-notiz h3.eyebrow svg.ic { width: 12px; height: 12px; }
+/* Fließtext: etwa 68 Zeichen je Zeile und mehr Zeilenabstand, damit es sich liest wie eine Notiz und nicht wie eine Tabelle. */
+.t .gd-notiz p { line-height: 1.65; }
+
+/* Eigenschaften wie in Obsidian: Schlüssel links, Wert rechts, eine Zeile je Angabe. */
+.t .gd-props { border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); margin-bottom: 32px; }
+.t .gd-props > div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 10px 0; align-items: baseline; }
+.t .gd-props > div + div { border-top: 1px solid var(--linie); }
+.t .gd-props dt { color: var(--blass); font-size: 13px; }
+.t .gd-props dd { margin: 0; font-size: 14px; line-height: 1.5; }
+.t .stand { color: var(--grau); }
+.t .stand.an { color: var(--lime-schrift); }
+
+/* Wiki-Links: Limette, ohne Unterstrich, Unterstrich beim Drüberfahren. Ohne Ziel grau. */
+.t a.wl { color: var(--lime-schrift); text-decoration: none; }
+.t a.wl:hover { text-decoration: underline; text-underline-offset: 3px; }
+.t a.wl.los { color: var(--blass); }
+.t .gd-linkliste { display: flex; flex-wrap: wrap; gap: 6px 18px; line-height: 1.5; }
+
+/* Hinweis-Kasten wie ein Obsidian-Callout: Linie links, keine Fläche voller Farbe. */
+.t .gd-callout { border: 1px solid var(--linie); border-left: 3px solid var(--linie-stark); border-radius: 12px; padding: 14px 18px; margin-bottom: 28px; line-height: 1.55; color: var(--grau); font-size: 13.5px; }
+.t .gd-callout .eyebrow { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.t .gd-callout .eyebrow svg.ic { width: 12px; height: 12px; }
+.t .gd-callout.alarm-rand { border-color: var(--alarm-linie); border-left-color: var(--alarm); background: var(--alarm-grund); color: var(--schwarz); }
+.t .gd-callout.alarm-rand .eyebrow { color: var(--alarm); }
+
+.t .gd-abschnitt { margin-bottom: 40px; }
+.t .gd-schritte { list-style: decimal; padding-left: 22px; }
+.t .gd-schritte li { padding: 5px 0 5px 6px; line-height: 1.6; max-width: 68ch; }
+.t .gd-schritte li::marker { font-family: var(--mono); font-size: 12px; color: var(--blass); }
+.t .gd-punkte { list-style: disc; padding-left: 18px; color: var(--grau); }
+.t .gd-punkte li { padding: 1px 0; }
+.t .gd-gasttext { border-left: 2px solid var(--linie-stark); padding: 4px 0 4px 16px; color: var(--schwarz); line-height: 1.65; max-width: 64ch; }
+.t .gd-leer { color: var(--blass); font-size: 13px; }
+.t .ganz { white-space: nowrap; }
+.t .gd-zeilen > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--linie); align-items: baseline; }
+.t .gd-zeilen > li:last-child { border-bottom: 0; }
+.t .gd-zeilen > li > .meta { color: var(--blass); font-size: 12.5px; text-align: right; max-width: 34ch; }
+.t .gd-zeilen.breit > li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.t .gd-zeilen.breit > li > .meta { text-align: left; max-width: none; }
+.t .gd-gestrichen { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--blass); }
+.t .gd-gestrichen span { text-decoration: line-through; }
+.t .gd-zitat { margin: 0 0 22px; padding: 4px 0 4px 16px; border-left: 2px solid var(--linie-stark); font-size: 15px; line-height: 1.5; }
+.t .gd-zitat cite { display: block; margin-top: 6px; font: 12px/1.3 var(--mono); color: var(--blass); font-style: normal; }
+.t .gd-protokoll > li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--linie); font-size: 13px; line-height: 1.5; }
+.t .gd-protokoll > li:last-child { border-bottom: 0; }
+
+/* Versionsverlauf: neueste oben, alte gedämpft. */
+.t .gd-versionen > li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--linie); }
+.t .gd-versionen > li:first-child { border-top: 0; padding-top: 2px; }
+.t .gd-versionen > li.alt { color: var(--grau); }
+.t .gd-versionen .v { color: var(--blass); padding-top: 2px; }
+.t .gd-versionen p { margin-bottom: 4px; }
+.t .gd-versionen b { font-weight: 500; }
+.t .gilt { font: 11px/1 var(--mono); color: var(--lime-schrift); border: 1px solid var(--lime-schrift); border-radius: 999px; padding: 2px 7px; margin-left: 6px; vertical-align: 1px; }
+.t .gd-damals summary { cursor: pointer; color: var(--grau); font-size: 13px; margin-top: 4px; }
+.t .gd-damals .gd-props { margin: 8px 0 0; }
+
+/* Verlinkte Erwähnungen am Ende jeder Notiz. */
+.t .gd-rueck { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--linie-stark); }
+.t .gd-rueck h3.eyebrow:first-of-type { margin-top: 4px; }
+
+/* Formulare: Handänderung und Vorschlag ändern. */
+.t .gd-form { border: 1px solid var(--linie-stark); border-radius: 18px; padding: 18px 20px; margin-bottom: 26px; }
+.t .gd-form .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 12px; }
+.t .gd-form :is(input[type="text"], select, textarea) { width: 100%; }
+.t .gd-form label { margin: 0 0 4px; }
+.t .gd-form textarea { margin-bottom: 12px; resize: vertical; }
+.t .gd-form fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+.t .gd-form legend { color: var(--blass); font-size: 12.5px; margin-bottom: 6px; }
+.t .gd-form .haken { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.t .gd-form .haken label { display: inline-flex; align-items: center; gap: 6px; color: var(--schwarz); font-size: 13px; margin: 0; }
+.t .gd-form .haken input { accent-color: var(--lime-schrift); }
+.t .gd-knoepfe { display: flex; gap: 8px; margin-top: 14px; }
+.t .gd-probe { border-top: 1px solid var(--linie); padding-top: 12px; margin-top: 4px; font-size: 13px; }
+.t .gd-probe h3 { margin: 12px 0 4px; }
+.t .gd-probe .urteil { margin-top: 12px; color: var(--lime-schrift); }
+
+/* ---------- Graph ---------- */
+/* Graph oben, darunter eine eigene Zeile für die Legende, damit nichts über Knoten liegt. */
+.t .gd-graphfeld { height: 100%; display: flex; flex-direction: column; }
+.t svg.gd-graph { display: block; flex: 1; min-height: 0; width: 100%; cursor: grab; touch-action: none; user-select: none; }
+.t .gd-graphfuss { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px 24px 16px; border-top: 1px solid var(--linie); }
+.t svg.gd-graph:active { cursor: grabbing; }
+/* Ruhige Töne: Notizen gedämpft, Fälle noch leiser, aktive Regeln und Notfälle bleiben farbig, aber nicht grell. */
+.t svg.gd-graph line { stroke: var(--linie); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.t .kn circle { fill: var(--blass); }
+.t .kn.grau circle { fill: color-mix(in srgb, var(--grau) 70%, var(--weiss)); }
+.t .kn.blass circle { fill: var(--linie-stark); stroke: var(--blass); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.t .kn.an circle { fill: var(--lime-flaeche); }
+.t .kn.alarm circle { fill: color-mix(in srgb, var(--alarm) 85%, var(--weiss)); }
+.t .kn.still circle { fill: var(--linie-stark); }
+.t .kn.ring circle { fill: var(--weiss); stroke: var(--lime-schrift); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.t .kn.pruef circle { fill: var(--weiss); stroke: var(--grau); stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* Die Notiz, von der man gerade kommt: Linie drum, Name immer lesbar. */
+.t svg.gd-graph .kn.jetzt circle { stroke: var(--schwarz); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.t svg.gd-graph .kn.jetzt text { display: inline; fill: var(--schwarz); }
+.t .kn text { fill: color-mix(in srgb, var(--grau) 85%, var(--weiss)); font-family: var(--schrift); pointer-events: none; }
+.t svg.gd-graph .kn { cursor: pointer; }
+.t svg.gd-graph .kn text { paint-order: stroke; stroke: var(--weiss); stroke-width: 3px; stroke-linejoin: round; }
+.t svg.gd-graph .kn text { display: none; }
+.t svg.gd-graph .kn.immer text, .t svg.gd-graph.nah .kn text, .t svg.gd-graph .kn.hell text, .t svg.gd-graph .kn.treffer text { display: inline; }
+.t svg.gd-graph.fokus .kn:not(.hell), .t svg.gd-graph.suche .kn:not(.treffer) { opacity: 0.16; }
+.t svg.gd-graph.fokus line:not(.hell) { opacity: 0.12; }
+.t svg.gd-graph line.hell { stroke: var(--blass); }
+.t svg.gd-graph.fokus .kn.hell text { fill: var(--schwarz); }
+.t .gd-legende { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; font-size: 12px; color: var(--grau); }
+.t .gd-legende span { display: inline-flex; align-items: center; gap: 7px; }
+.t .gd-legende i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--grau) 70%, var(--weiss)); }
+.t .gd-legende i.an { background: var(--lime-flaeche); }
+.t .gd-legende i.alarm { background: color-mix(in srgb, var(--alarm) 85%, var(--weiss)); }
+.t .gd-legende i.ring { background: none; border: 2px solid var(--lime-schrift); width: 10px; height: 10px; }
+.t .gd-legende i.pruef { background: none; border: 2px solid var(--grau); width: 10px; height: 10px; }
+.t .gd-legende i.still { background: var(--linie-stark); }
+.t .gd-legende i.blass { background: var(--linie-stark); border: 1px solid var(--blass); width: 7px; height: 7px; }
+
+/* ---------- Chat: Feld unten über der Fläche, nur auf Abruf ---------- */
+.t .gd-chat { position: absolute; left: 0; right: 0; bottom: 0; max-height: 40%; display: flex; flex-direction: column; background: var(--flaeche); border-top: 1px solid var(--linie-stark); }
+.t .gd-chat[hidden] { display: none; }
+/* Lesbreite wie eine Notiz, linksbündig unter dem Text. */
+.t .gd-chat > * { width: 100%; max-width: 820px; padding-inline: 64px; }
+.t .gd-chat-kopf { flex: none; display: flex; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 4px; }
+.t .gd-log { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-top: 10px; padding-bottom: 14px; display: flex; flex-direction: column; gap: 14px; }
+/* Ohne Verlauf nur Kopf und Eingabe. */
+.t .gd-log[hidden] { display: none; }
+.t .gd-log:focus-visible { outline-offset: -2px; }
+.t .gd-frage { align-self: flex-end; max-width: 86%; background: var(--hell); border: 1px solid var(--linie-stark); border-radius: 16px 16px 4px 16px; padding: 9px 13px; font-size: 13.5px; line-height: 1.45; }
+.t .gd-frage span { display: block; margin-top: 3px; font-size: 11px; color: var(--blass); text-align: right; }
+/* Antwort ohne Blase, mit Linie links und kleinem Absender: so sieht man auf einen Blick, wer spricht. */
+.t .gd-antwort { align-self: stretch; font-size: 13.5px; line-height: 1.55; padding: 0 0 2px 12px; border-left: 2px solid var(--linie-stark); }
+.t .gd-antwort::before { content: "Assistent"; display: block; font: 11px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blass); margin-bottom: 4px; }
+.t:lang(en) .gd-antwort::before { content: "Assistant"; }
+.t .gd-antwort p + p { margin-top: 3px; }
+.t .gd-antwort p.ein { padding-left: 12px; color: var(--grau); font-size: 12.5px; }
+.t .gd-antwort.unklar p:first-child { color: var(--grau); }
+.t a.gd-zum { display: inline-block; margin-top: 6px; color: var(--lime-schrift); font-size: 12.5px; text-decoration: none; border: 1px solid var(--lime-schrift); border-radius: 999px; padding: 4px 10px; }
+.t a.gd-zum:hover { background: var(--hell); }
+.t .gd-eingabe { flex: none; display: flex; gap: 8px; padding-top: 10px; padding-bottom: 16px; }
+.t .gd-eingabe input { flex: 1; min-width: 0; border-radius: 999px; }
+
+/* Kleinere Fenster (1024 x 768): Baum schmaler, Notiz und Chat enger. */
+@media (max-width: 1240px) {
+  .t #gedaechtnis .gd { grid-template-columns: 240px minmax(0, 1fr); }
+  .t button.gd-chatknopf { padding-inline: 12px; font-size: 13px; }
+  .t .gd-notiz, .t .gd-chat > * { padding-inline: 32px; }
+  .t .gd-notiz { padding-top: 28px; padding-bottom: 80px; }
+  .t .gd-props > div { grid-template-columns: 120px 1fr; }
+}

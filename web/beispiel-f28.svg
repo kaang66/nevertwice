@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="Beispielfoto: Bedienfeld einer Gastherme, die Anzeige zeigt F.28">
+  <rect width="320" height="240" fill="#e6e4de"/>
+  <rect x="0" y="0" width="320" height="150" fill="#f2f1ed"/>
+  <rect x="0" y="150" width="320" height="4" fill="#c9c6bd"/>
+  <text x="20" y="40" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#2f6f4f" letter-spacing="1">VAILLANT</text>
+  <text x="20" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" fill="#77756e">ecoTEC plus</text>
+  <rect x="20" y="172" width="148" height="46" fill="#1d2420"/>
+  <text x="94" y="205" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="26" font-weight="700" fill="#9fe0b8">F.28</text>
+  <circle cx="200" cy="195" r="11" fill="#3a3a38"/>
+  <circle cx="236" cy="195" r="11" fill="#3a3a38"/>
+  <rect x="262" y="184" width="40" height="22" fill="#b03a2e"/>
+  <rect x="270" y="194" width="24" height="2" fill="#f2f1ed"/>
+</svg>

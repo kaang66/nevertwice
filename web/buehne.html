@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bühne: Gäste und Team nebeneinander</title>
+<script src="/look.js"></script>
+<link rel="stylesheet" href="/stil.css">
+<link rel="stylesheet" href="/looks.css">
+</head>
+<body class="buehne">
+<script type="module">
+import { el, hole, melde, mit } from '/gemeinsam.js';
+// Die Handys öffnen direkt im Chat (#chat), ohne Begrüßung: so beginnt das Video gleich mit dem Gespräch.
+// Dritte Spalte: ein iframe, drei Seiten. Nur einer, damit der Browser nicht an seine Grenze für offene Verbindungen stößt.
+const SEITEN = { team: ['Team', '/team'], beide: ['Beide Seiten', '/beide'], playbook: ['Playbook', '/playbook'] };
+function zeige(seite, hash = '') {
+  if (!SEITEN[seite]) return;
+  document.getElementById('dritte').src = mit(SEITEN[seite][1]) + hash;
+  for (const k of document.querySelectorAll('[data-seite]')) k.setAttribute('aria-pressed', k.dataset.seite === seite);
+  sessionStorage.setItem('buehne', seite);
+}
+try {
+  const w = await hole('/api/wohnungen');
+  const zwei = w.filter((x) => x.haus === w[0].haus).slice(0, 2); // zwei Wohnungen im selben Haus, damit die Regel übertragbar ist
+  while (zwei.length < 2 && w[zwei.length]) zwei.push(w[zwei.length]);
+  document.body.replaceChildren(
+    ...zwei.map((x) => el('div', { class: 'spalte' },
+      el('p', {}, 'Handy von ', el('b', {}, x.gast ?? 'Gast'), `, ${x.name}`),
+      el('iframe', { title: `Gast in ${x.name}`, src: mit('/w/' + encodeURIComponent(x.id)) + '#chat' }))),
+    el('div', { class: 'spalte' },
+      el('p', { class: 'wahl' }, el('span', {}, 'Bildschirm im ', el('b', {}, 'Team')), ...Object.entries(SEITEN).map(([k, [name]]) => el('button', { 'data-seite': k }, name))),
+      el('iframe', { id: 'dritte', title: 'Team' })));
+  zeige(SEITEN[sessionStorage.getItem('buehne')] ? sessionStorage.getItem('buehne') : 'team');
+  document.addEventListener('click', (e) => { const k = e.target.closest('[data-seite]'); if (k) zeige(k.dataset.seite); });
+  // Die Seiten in der dritten Spalte bitten die Bühne, umzuschalten (z. B. Regel im Playbook öffnen).
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.zeige) zeige(e.data.zeige, String(e.data.hash ?? '')); });
+} catch (e) { melde(e.message); }
+</script>
+</body>
+</html>

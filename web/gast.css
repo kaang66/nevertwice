@@ -1,0 +1,338 @@
+/* Gastseite im dunklen Stil von revenue.arbio.com: Schwarz, dunkle Karten, Limettengrün, Rot nur für Notfall.
+   Die gemeinsamen Namen aus stil.css drehen sich hier um: --schwarz ist die Schrift, --weiss der Grund. */
+body.gast {
+  --schwarz: #f0f0ec; --weiss: #0e0e0d; --hell: #1c1c1a; --flaeche: #161615; --linie: #2a2a27;
+  --grau: #a3a3a0; --blass: #77776f; --lime: #c8f25c; --alarm: #d6452f; --alarm-grund: #2a1714; --alarm-linie: #6b3329;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  background: var(--weiss); color: var(--schwarz); font-size: 16px; font-variant-numeric: tabular-nums;
+}
+.gast main { padding: 0 14px; }
+.gast button, .gast .knopf { min-height: 44px; border-radius: 999px; border-color: #4a4a45; background: transparent; color: var(--schwarz); font-weight: 400; font-size: 15px; padding: 10px 18px; }
+.gast button:hover, .gast .knopf:hover { background: var(--hell); }
+.gast .knopf { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.gast :is(button, .knopf).lime { background: var(--lime); border-color: var(--lime); color: #0f0f0f; }
+.gast :is(button, .knopf).lime:hover { background: color-mix(in srgb, var(--lime) 90%, #000); }
+.gast button.voll { background: var(--schwarz); border-color: var(--schwarz); color: var(--weiss); }
+.gast .breit { width: 100%; }
+.gast :focus-visible { outline-color: var(--lime); }
+.gast .eyebrow { display: flex; align-items: center; gap: 8px; font: 14px/1.3 var(--schrift); color: var(--grau); }
+/* Lucide-Striche wie auf revenue.arbio.com */
+.gast svg.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.gast .eyebrow svg.ic { width: 16px; height: 16px; }
+.gast :is(button, .knopf):not(.geraet-kachel):has(> svg.ic) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.gast h1, .gast h2 { font-weight: 400; }
+.gast .karte, .gast .weg { margin-top: 12px; background: var(--hell); border: 1px solid var(--linie); border-radius: 20px; padding: 18px; }
+.gast .karte > p:not(.eyebrow) { color: var(--grau); }
+.gast section[data-bereich] { display: flex; flex-direction: column; flex: 1; padding-bottom: 28px; }
+
+/* Kopf: Marke links, Sprache und Notfall rechts. Darunter die Bereiche. Bleibt beim Scrollen stehen. */
+.gast .oben { position: sticky; top: 0; z-index: 3; background: var(--weiss); margin: 0 -14px; padding: 0 14px; border-bottom: 1px solid var(--linie); }
+.gast .oben .schild { border-bottom: 0; }
+.gast .schild { display: flex; align-items: center; gap: 8px; padding: 12px 0; }
+.gast .marke { margin-right: auto; line-height: 1; min-width: 0; }
+.gast .marke svg.wm { display: block; height: 19px; width: auto; color: var(--schwarz); }
+.gast .marke small { display: block; margin-top: 6px; font: 13px/1.2 var(--schrift); color: var(--blass); }
+.gast .sprache { display: flex; border: 1px solid var(--linie); border-radius: 999px; padding: 3px; }
+.gast .sprache button { min-height: 36px; min-width: 40px; padding: 0 8px; border: 0; font: 14px/1 var(--schrift); color: var(--grau); }
+.gast .sprache button[aria-pressed="true"] { background: var(--schwarz); color: var(--weiss); }
+.gast .schild button.rot { display: inline-flex; align-items: center; background: var(--alarm-grund); border-color: var(--alarm-linie); color: var(--alarm); padding: 0 14px; }
+.gast .schild button.rot svg.ic { width: 16px; height: 16px; }
+.gast .bereiche { position: relative; display: flex; gap: 6px; padding: 2px 0 12px; }
+.gast .bereiche a { min-height: 40px; padding: 6px 14px; font-size: 15px; border-color: var(--linie); color: var(--grau); }
+.gast .bereiche a svg.ic { width: 16px; height: 16px; }
+.gast .bereiche a { position: relative; z-index: 1; transition: color 0.52s cubic-bezier(.32,.72,0,1); }
+.gast .bereiche a[aria-current] { background: transparent; border-color: transparent; color: var(--weiss); }
+/* Die Linse: gleitet unter den aktiven Reiter, 520 ms, Anlay-Kurve. */
+.gast .bereiche .linse { position: absolute; z-index: 0; border-radius: 999px; background: var(--schwarz); transition: left 0.52s cubic-bezier(.32,.72,0,1), width 0.52s cubic-bezier(.32,.72,0,1); }
+
+/* Begrüßung: der Schlüsselumschlag mit Anhänger, darunter WLAN, die zwei Wege und das Haus. */
+.gast .umschlag { position: relative; margin-top: 14px; background: var(--hell); border: 1px solid var(--linie); border-radius: 20px; overflow: hidden; }
+.gast .lasche { display: block; width: 100%; height: 64px; }
+.gast .lasche polyline { fill: none; stroke: var(--linie); stroke-width: 1.5; }
+.gast .umschlag .innen { position: relative; padding: 0 18px 18px; }
+.gast .anhaenger { position: absolute; right: 18px; top: -58px; transform: rotate(8deg); transform-origin: 50% 0; }
+.gast .anhaenger path { fill: var(--lime); stroke: var(--lime); stroke-width: 3; stroke-linejoin: round; }
+.gast .anhaenger circle { fill: var(--hell); }
+.gast .anhaenger text { font: 54px var(--schrift); letter-spacing: -2px; fill: #0f0f0f; }
+.gast .anhaenger text.klein { font: 9px var(--mono); letter-spacing: 2px; }
+.gast h1 { font-size: 44px; line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 10px; max-width: 7.5em; }
+.gast .kopf p.sag, .gast .sag { color: var(--grau); font-size: 17px; max-width: 30ch; }
+.gast .daten { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px 12px; align-items: baseline; margin-top: 12px; }
+.gast .daten dt { font: 15px/1.9 var(--schrift); color: var(--blass); }
+
+.gast .felder { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 12px; }
+.gast .felder .feld:first-child { grid-column: 1 / -1; }
+.gast .feld { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px; padding: 10px 16px; }
+.gast .feld span { display: block; font: 13px/1.4 var(--schrift); color: var(--blass); }
+.gast .feld b { font: 500 18px/1.3 var(--mono); }
+.gast .felder .knopf { align-self: stretch; padding: 0 16px; }
+
+.gast .wege { display: grid; gap: 0; }
+.gast .weg h2 { font-size: 22px; line-height: 1.2; margin: 8px 0 4px; }
+.gast .weg h2:first-child { margin-top: 0; }
+.gast .weg > p:not(.eyebrow) { color: var(--grau); margin-bottom: 16px; }
+.gast .weg.ki { background: var(--lime); border-color: var(--lime); color: #0f0f0f; }
+.gast .weg.ki .eyebrow, .gast .weg.ki > p:not(.eyebrow) { color: #2b3510; }
+/* Hell wie Papier: das zweite, was man hier tut. Schwarz auf Hellgrau, Limette nur für "an", Rot nur für "aus". */
+.gast .weg.steuer { background: #f0f0ec; border-color: #f0f0ec; color: #0f0f0f; }
+.gast .weg.steuer .eyebrow { color: #5c5c58; }
+.gast :is(.weg.ki, .weg.steuer) .knopf.voll { background: #0f0f0f; border-color: #0f0f0f; color: #f0f0ec; }
+.gast .kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 14px; }
+.gast .geraet-kachel { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 0; font-size: 15px; padding: 14px; border-radius: 16px; border: 1px solid #deded9; background: #fff; color: #0f0f0f; text-decoration: none; font: inherit; }
+.gast button.geraet-kachel:hover { background: #fff; }
+.gast .geraet-kachel svg.ic { width: 22px; height: 22px; margin-bottom: 10px; padding: 9px; box-sizing: content-box; border-radius: 50%; background: #f0f0ec; }
+.gast .geraet-kachel b { font-weight: 400; font-size: 15px; line-height: 1.25; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gast .geraet-kachel .stand { margin-top: auto; }
+.gast .geraet-kachel .stand { color: #5c5c58; }
+.gast .geraet-kachel.an svg.ic { background: var(--lime); }
+.gast .geraet-kachel.aus .stand, .gast .geraet-kachel.blinkt .stand { color: var(--alarm); }
+.gast .geraet-kachel.blinkt svg.ic { background: var(--alarm); color: #fff; }
+/* Erster Besuch: nur Umschlag und Sprachwahl. */
+.gast [data-schritt="wahl"] > :not(.umschlag) { display: none; }
+/* Begrüßung steht in der Bildschirmmitte, leicht über der Mitte. */
+.gast #start[data-schritt="wahl"] { justify-content: center; min-height: calc(100svh - 90px); padding-bottom: 70px; }
+.gast .wahl { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linie); }
+.gast .wahl > p { color: var(--schwarz); }
+.gast .sprachen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 16px; }
+.gast .sprachen button { min-height: 56px; border-radius: 16px; border-color: var(--linie); background: var(--flaeche); font-size: 17px; }
+.gast .sprachen button[aria-pressed="true"] { background: var(--schwarz); border-color: var(--schwarz); color: var(--weiss); }
+.gast .tipps .route { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 14px; border: 1px solid var(--linie); border-radius: 999px; font-size: 15px; color: var(--schwarz); text-decoration: none; }
+.gast .tipps .route svg.ic { width: 15px; height: 15px; }
+.gast .tipps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; }
+.gast .bild { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.gast .bild svg.ic { width: 22px; height: 22px; }
+.gast .bild.hell { background: #f0f0ec; color: #0f0f0f; }
+.gast .bild.lime { background: var(--lime); color: #0f0f0f; }
+.gast #haus .bild.lime b { font: 700 20px/1 var(--schrift); color: #0f0f0f; margin: 0; }
+.gast .bild.dunkel { background: #2a2a27; color: var(--lime); }
+
+.gast #haus > p:not(.eyebrow) { margin-top: 10px; }
+.gast #haus ul { margin-top: 12px; }
+.gast #haus li { padding: 10px 0; border-top: 1px solid var(--linie); color: var(--grau); font-size: 15px; }
+.gast #haus li b { display: block; font-weight: 400; color: var(--schwarz); font-size: 16px; margin-bottom: 2px; }
+.gast .gruss { margin: 24px 4px 0; font-size: 20px; }
+.gast .gruss small { display: block; margin-top: 4px; font-size: 14px; color: var(--blass); }
+
+/* Notfall läuft: Leiste bleibt oben stehen, das Kästchen blinkt im Takt der Lampe (1 s an, 1 s aus). */
+@keyframes takt { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.gast .alarmleiste { position: relative; margin: 0 -14px; padding: 11px 14px 12px 40px; background: var(--alarm); color: #fff; }
+.gast .alarmleiste .takt { position: absolute; left: 16px; top: 16px; width: 12px; height: 12px; background: #fff; animation: takt 2s linear infinite; }
+.gast .alarmleiste b { display: block; font-size: 17px; }
+.gast .alarmleiste p + p { margin-top: 3px; font-size: 13.5px; }
+.gast .alarmleiste .stand { color: rgba(255, 255, 255, 0.85); }
+.gast .alarmleiste .stand b { display: inline; font-size: inherit; }
+.gast .alarmleiste button.entwarnen { margin-top: 10px; min-height: 40px; padding: 0 16px; border: 1px solid #fff; border-radius: 999px; background: transparent; color: #fff; font-size: 15px; }
+/* Störung: bleibt stehen, bis es wieder geht. Kein Toast, der nach sieben Sekunden verschwindet. */
+.gast .stoerung { margin-top: 12px; background: var(--alarm-grund); border: 1px solid var(--alarm-linie); border-radius: 16px; padding: 12px 14px; }
+.gast .stoerung b { display: block; font-size: 17px; color: var(--alarm); }
+.gast .stoerung p { margin-top: 4px; }
+.gast .stoerung button.rot { margin-top: 10px; background: var(--alarm); border-color: var(--alarm); color: #fff; }
+
+/* Steuerung: Schalter wie ein Kippschalter, der Balken leuchtet limettengrün, wenn das Licht an ist. */
+.gast .geraet { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.gast .kachel { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--flaeche); border: 1px solid var(--linie); color: var(--grau); }
+.gast :is(.lampe, .klima, .rauch).an .kachel { background: var(--lime); border-color: var(--lime); color: #0f0f0f; }
+.gast .kachel svg.ic { width: 20px; height: 20px; }
+.gast .geraet b { display: block; font-weight: 400; font-size: 18px; line-height: 1.25; }
+.gast .geraet .knopf, .gast .geraet button.hohl { padding: 0 14px; }
+.gast .stand { display: block; font: 14px/1.6 var(--schrift); color: var(--blass); }
+.gast .stand::first-letter { text-transform: uppercase; }
+.gast .stand.an, .gast :is(.lampe, .klima, .rauch).an .stand { color: var(--lime); }
+.gast :is(.lampe, .klima):is(.aus, .blinkt) .stand { color: var(--alarm); }
+.gast button.kipp { position: relative; width: 76px; height: 44px; padding: 0; border: 1px solid var(--linie); background: var(--flaeche); }
+.gast button.kipp::after { content: ""; position: absolute; top: 5px; left: 5px; width: 32px; height: 32px; border-radius: 50%; background: var(--blass); transition: left 0.18s ease-out; }
+.gast :is(.lampe, .klima).an button.kipp { background: var(--lime); border-color: var(--lime); }
+.gast :is(.lampe, .klima).an button.kipp::after { left: 37px; background: #0f0f0f; }
+/* Striche wie die Segmentbalken auf revenue.arbio.com: aus = niedrig und dunkel, an = voll, läuft = schraffiert. */
+.gast .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 34px; margin-top: 12px; }
+.gast .seg i { border-radius: 3px; background: #262624; transform: scaleY(0.35); transform-origin: bottom; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.35s; }
+.gast .seg i:is(.voll, .halb, .rot) { transform: none; }
+.gast .seg i.voll { background: var(--lime); }
+.gast .seg i.halb { background: var(--lime); animation: welle 1.4s ease-in-out infinite; }
+@keyframes welle { 50% { opacity: 0.35; } }
+.gast .seg i.rot { background: var(--alarm); animation: takt 2s linear infinite; }
+/* Heizung / Klima: große Sollzahl, darunter Kälter / Wärmer und der Modus. */
+.gast .karte.klima > p.soll { margin: 20px 0 14px; text-align: center; font-size: 72px; line-height: 1; letter-spacing: -0.03em; color: var(--schwarz); }
+.gast .karte.klima.aus > p.soll { color: var(--blass); }
+.gast .regler { display: flex; justify-content: center; gap: 20px; }
+.gast .regler button { width: 64px; height: 64px; min-height: 64px; padding: 0; border-radius: 50%; border-color: #4a4a45; }
+.gast .regler button svg.ic { width: 26px; height: 26px; }
+.gast .modi { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; border: 1px solid var(--linie); border-radius: 999px; padding: 3px; }
+.gast .modi button { min-height: 44px; padding: 0; border: 0; font-size: 15px; color: var(--grau); }
+.gast .modi button[aria-pressed="true"] { background: var(--schwarz); color: var(--weiss); }
+.gast .klima.aus .modi button[aria-pressed="true"] { background: var(--linie); color: var(--schwarz); }
+.gast :is(.regler, .modi) button:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
+/* Rauchmelder: nur Stand, kein Schalter. Der Punkt atmet ruhig. */
+.gast .rauch .schloss { display: grid; place-items: center; width: 44px; height: 44px; color: var(--blass); }
+.gast .karte.rauch > p { margin-top: 12px; }
+.gast .karte.rauch > p.fakten { margin-top: 6px; font-size: 14px; color: var(--blass); }
+.gast #steuer-hilfe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.gast #steuer-hilfe p { flex: 1 1 9em; }
+.gast #steuer-hilfe p { color: var(--schwarz); }
+.gast #steuer-hilfe .knopf { flex: none; }
+
+/* Assistent: Kopf mit grünem Punkt und KI-Schild, damit klar ist, wer antwortet. */
+.gast .ki-kopf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; margin-top: 14px; background: var(--hell); border: 1px solid var(--linie); border-radius: 20px; padding: 16px 18px; }
+.gast .ki-kopf .punkt { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: #0f0f0f; }
+.gast .ki-kopf b { display: block; font-weight: 400; font-size: 17px; }
+.gast .ki-kopf p > span { display: block; font-size: 14px; color: var(--grau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gast .ki-schild { font: 13px/1 var(--schrift) !important; color: var(--lime) !important; border: 1px solid #3d4a1c; border-radius: 999px; padding: 6px 9px; }
+.gast .ki-kopf .hinweis { grid-column: 1 / -1; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--linie); font-size: 14px; color: var(--grau); }
+
+/* Ticket des Gastes: drei Stufen als Strecke. Auch /beide benutzt sie. */
+.stufen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-top: 7px; padding: 0; list-style: none; font-size: 12.5px; color: var(--grau); }
+.stufen li { border-top: 3px solid var(--linie); padding-top: 3px; }
+.stufen li.da { border-top-color: var(--schwarz); color: var(--schwarz); font-weight: 700; }
+.stufen li .zahl { font-weight: 400; }
+.gast .anliegen { margin-top: 12px; }
+.gast .anliegen > li { background: var(--hell); border: 1px solid var(--linie); border-radius: 20px; padding: 16px 18px; margin-bottom: 8px; color: var(--grau); font-size: 15px; }
+.gast .anliegen > li b { display: block; color: var(--schwarz); font-weight: 400; font-size: 16px; }
+.gast .anliegen .stufen { gap: 3px; margin-top: 12px; }
+.gast .anliegen .stufen li { border: 0; margin: 0; padding: 0; font: 14px/1.3 var(--schrift); color: var(--blass); }
+.gast .anliegen .stufen li:nth-child(2) { text-align: center; }
+.gast .anliegen .stufen li:last-child { text-align: right; }
+.gast .anliegen .stufen .seg { margin: 0 0 8px; }
+.gast .anliegen .stufen li.da { color: var(--lime); font-weight: 400; }
+.gast .anliegen .stufen li.da .seg i { transform: none; background: var(--lime); }
+.gast .anliegen .stufen li.jetzt .seg i { background: var(--lime); animation: welle 1.4s ease-in-out infinite; }
+.gast .anliegen li.zu .stufen li.da { color: var(--grau); }
+.gast .anliegen li.zu .stufen li.da .seg i { background: #4a4a45; }
+
+/* Verlauf: der Gast hell rechts, der Assistent dunkel links, wie der Chat auf arbio.com. */
+.gast .verlauf { gap: 12px; padding: 18px 0 14px; }
+.gast .verlauf:empty { flex: 0; padding: 8px 0; }
+.gast .n { max-width: 88%; padding: 11px 14px; border-radius: 14px; line-height: 1.45; }
+.gast .n.gast { display: block; align-self: flex-end; background: var(--schwarz); color: var(--weiss); border-radius: 14px 14px 4px 14px; }
+.gast .n.agent, .gast .n.team { align-self: flex-start; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 14px 14px 14px 4px; }
+.gast .n.team { border-color: #4a4a45; }
+.gast .n .wer { font: 14px/1.2 var(--schrift); color: var(--lime); margin-bottom: 6px; }
+.gast .n img { display: block; width: 160px; max-width: 100%; height: auto; border-radius: 10px; margin-bottom: 8px; }
+.gast .n.notfall { border-color: var(--alarm-linie); background: var(--alarm-grund); }
+.gast .n .sprachmarke { font: 13px/1 var(--schrift); color: var(--blass); margin: 12px 0 4px; }
+.gast .n > div:first-of-type > .sprachmarke { margin-top: 0; }
+.gast .n .unter { font-size: 13px; color: var(--blass); margin-top: 8px; }
+.gast .n .unter .ki { font: 12px/1 var(--schrift); color: var(--lime); border: 1px solid #3d4a1c; border-radius: 999px; padding: 3px 6px; }
+/* Limettengrün heißt gelernt. Eine feste Notfallregel ist das Gegenteil und steht deshalb schlicht fett da. */
+.gast .n .unter .marker { color: #0f0f0f; font-size: 12.5px; border-radius: 4px; }
+.gast .n .unter .fest { color: var(--schwarz); font-weight: 700; }
+.gast .n .klein { font-size: 13px; color: var(--grau); margin-top: 10px; }
+.gast .n .unter button { min-height: 0; border: 0; font-size: 12.5px; color: var(--grau); padding: 6px 0; margin-left: 8px; text-decoration: underline; text-underline-offset: 3px; background: none; }
+
+/* Vorschläge wie die Chips unter dem Arbio-Chat, darunter die Eingabeleiste. */
+.gast .schnell { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.gast .schnell:empty { display: none; }
+.gast .schnell button { min-height: 40px; padding: 8px 14px; font-size: 15px; color: var(--schwarz); border-color: #4a4a45; text-align: left; }
+.gast .schnell button:first-child { background: var(--schwarz); border-color: var(--schwarz); color: var(--weiss); }
+.gast .unten { position: sticky; bottom: 0; background: var(--weiss); padding: 8px 0 14px; border-top: 0; }
+.gast .mensch { font-size: 13px; color: var(--lime); margin-bottom: 8px; }
+.gast form#eingabe { display: flex; align-items: center; gap: 6px; background: var(--hell); border: 1px solid var(--linie); border-radius: 16px; padding: 6px 6px 6px 16px; }
+.gast form#eingabe input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--schwarz); padding: 0; min-height: 40px; font-size: 16px; }
+.gast form#eingabe input::placeholder { color: var(--blass); }
+.gast .werkzeug { display: flex; gap: 6px; }
+.gast button.rund, .gast button.senden { width: 40px; min-height: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; border-color: var(--linie); color: var(--grau); flex: none; }
+.gast button.senden { background: var(--lime); border-color: var(--lime); color: #0f0f0f; }
+
+.gast button.laeuft { background: var(--alarm); border-color: var(--alarm); color: #fff; }
+.gast .gehoert { font-size: 13px; color: var(--grau); margin-top: 6px; }
+.gast .laedt { font-size: 13px; color: var(--grau); margin-top: 6px; }
+.gast .laedt b i { font-style: normal; animation: punkt 1.2s infinite; }
+.gast .laedt b i:nth-child(2) { animation-delay: 0.2s; }
+.gast .laedt b i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes punkt { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+/* Ladebalken unten in der Eingabe: rennt los und kriecht dann gegen 92 %, bis die Antwort da ist, dann voll und weg */
+.gast form#eingabe { position: relative; overflow: hidden; }
+.gast form#eingabe::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--lime); opacity: 0; }
+.gast form#eingabe.laedt::after { width: 92%; opacity: 1; transition: width 4s cubic-bezier(0.05, 0.85, 0.15, 1); }
+.gast form#eingabe.fertig::after { width: 100%; opacity: 0; transition: width 0.2s ease-out, opacity 0.25s 0.2s; }
+
+/* Notfall melden: zwei Schritte, damit es nicht aus Versehen passiert. Sitzt unten, wo der Daumen ist. */
+.gast dialog { border: 1px solid var(--alarm-linie); border-radius: 20px; padding: 20px; width: min(404px, calc(100vw - 24px)); margin: auto auto 12px; background: var(--hell); color: var(--schwarz); }
+@media (min-width: 900px) { .gast dialog { margin-left: 18px; } }
+.gast dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.gast dialog h2 { display: flex; align-items: center; gap: 10px; font-size: 24px; }
+.gast dialog h2 svg.ic { width: 24px; height: 24px; color: var(--alarm); }
+.gast dialog p { margin-top: 6px; color: var(--alarm); }
+.gast .arten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.gast .arten button { min-height: 54px; font-size: 17px; border-radius: 16px; border-color: var(--alarm-linie); background: var(--alarm-grund); }
+.gast .arten button[aria-pressed="true"] { background: var(--alarm); border-color: var(--alarm); color: #fff; }
+.gast dialog .reihe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.gast dialog .rot:not(:disabled) { background: var(--alarm); border-color: var(--alarm); color: #fff; }
+.gast dialog .rot { transition: none; } /* sonst steht mitten im Übergang kurz weiße Schrift auf Weiß */
+
+/* Schmale Handys (375 px): Anhänger darf den Gruß nicht verdecken, die Wohnung soll ganz unter dem Logo stehen. */
+@media (max-width: 380px) {
+  .gast h1 { font-size: 38px; }
+  .gast .anhaenger { right: 12px; width: 70px; height: 97px; }
+  .gast .sprache button { min-width: 36px; padding: 0 6px; }
+}
+
+/* Bewegung nach den Anlay-Regeln: eine Kurve (SANFT), kleine Wege. */
+.gast main { overflow-x: clip; }
+.gast section[data-bereich] { touch-action: pan-y; }
+.gast :is(button, .knopf, .geraet-kachel) { transition: transform 0.12s cubic-bezier(.32,.72,0,1), background-color 0.24s cubic-bezier(.32,.72,0,1), color 0.24s cubic-bezier(.32,.72,0,1); }
+.gast :is(button, .knopf, .geraet-kachel):active:not(:disabled) { transform: scale(0.97); }
+.gast .geraet-kachel > svg.ic:first-child { transition: background-color 0.24s cubic-bezier(.32,.72,0,1); }
+.gast button.kipp::after { transition: left 0.24s cubic-bezier(.32,.72,0,1), background-color 0.24s cubic-bezier(.32,.72,0,1); }
+.gast .seg i { transition: transform 0.42s cubic-bezier(.32,.72,0,1), background-color 0.42s cubic-bezier(.32,.72,0,1); }
+.gast .klima .seg i { transition-duration: 0.24s; }
+/* Licht an: die Striche füllen sich als Welle von links, 14 ms Versatz. */
+.gast .lampe .seg i:nth-child(2) { transition-delay: 14ms; }
+.gast .lampe .seg i:nth-child(3) { transition-delay: 28ms; }
+.gast .lampe .seg i:nth-child(4) { transition-delay: 42ms; }
+.gast .lampe .seg i:nth-child(5) { transition-delay: 56ms; }
+.gast .lampe .seg i:nth-child(6) { transition-delay: 70ms; }
+.gast .lampe .seg i:nth-child(7) { transition-delay: 84ms; }
+.gast .lampe .seg i:nth-child(8) { transition-delay: 98ms; }
+.gast .lampe .seg i:nth-child(9) { transition-delay: 112ms; }
+.gast .lampe .seg i:nth-child(10) { transition-delay: 126ms; }
+.gast .lampe .seg i:nth-child(11) { transition-delay: 140ms; }
+.gast .lampe .seg i:nth-child(12) { transition-delay: 154ms; }
+.gast .lampe .seg i:nth-child(13) { transition-delay: 168ms; }
+.gast .lampe .seg i:nth-child(14) { transition-delay: 182ms; }
+.gast .lampe .seg i:nth-child(15) { transition-delay: 196ms; }
+.gast .lampe .seg i:nth-child(16) { transition-delay: 210ms; }
+.gast .lampe .seg i:nth-child(17) { transition-delay: 224ms; }
+.gast .lampe .seg i:nth-child(18) { transition-delay: 238ms; }
+.gast .lampe .seg i:nth-child(19) { transition-delay: 252ms; }
+.gast .lampe .seg i:nth-child(20) { transition-delay: 266ms; }
+/* Pop-up rein: hoch und der Grund blendet ein, 240 ms. */
+.gast dialog[open] { animation: popHoch 0.24s cubic-bezier(.32,.72,0,1); }
+.gast dialog[open]::backdrop { animation: grundEin 0.24s cubic-bezier(.32,.72,0,1); }
+@keyframes popHoch { from { opacity: 0; transform: translateY(24px); } }
+@keyframes grundEin { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .gast *, .gast *::before, .gast *::after, .gast dialog::backdrop { animation: none !important; transition: none !important; }
+}
+.gast { -webkit-tap-highlight-color: transparent; }
+.gast .kachel { transition: background-color 0.24s cubic-bezier(.32,.72,0,1), color 0.24s cubic-bezier(.32,.72,0,1); }
+
+/* Lampe: Strahlen ueber der Birne nur, wenn sie an ist */
+.gast svg.ic .strahlen { opacity: 0; transform: translateY(1.5px); transition: opacity 0.24s cubic-bezier(.32,.72,0,1), transform 0.24s cubic-bezier(.32,.72,0,1); }
+.gast .an svg.ic .strahlen { opacity: 1; transform: none; }
+
+/* Heizung / Klima: eigene Temperaturfarbe statt Limette (Blau = kalt, Orange = warm) */
+.gast .karte.klima.an .kachel { background: var(--klima); border-color: var(--klima); }
+.gast .karte.klima.an .stand { color: var(--klima); }
+.gast .karte.klima.an button.kipp { background: var(--klima); border-color: var(--klima); }
+.gast .karte.klima.an .seg i.voll { background: var(--klima); }
+.gast .geraet-kachel.klima-kachel.an svg.ic { background: var(--klima); }
+.gast .karte.klima :is(.kachel, .stand, button.kipp, .seg i), .gast .klima-kachel svg.ic { transition: background-color 0.24s cubic-bezier(.32,.72,0,1), border-color 0.24s cubic-bezier(.32,.72,0,1), color 0.24s cubic-bezier(.32,.72,0,1); }
+@media (prefers-reduced-motion: reduce) { .gast .karte.klima :is(.kachel, .stand, button.kipp, .seg i), .gast .klima-kachel svg.ic { transition: none; } }
+/* Der Balken der Heizung lässt sich ziehen: größere Trefferfläche, kein Scrollen oder Wischen unter dem Finger. */
+.gast .klima .schieber { margin: 2px -4px -8px; padding: 10px 4px 8px; touch-action: none; cursor: pointer; border-radius: 10px; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.gast .klima .schieber .seg { margin-top: 0; }
+.gast .klima .schieber[aria-disabled="true"] { cursor: default; }
+.gast .klima .schieber:focus-visible { outline: 2px solid var(--klima, var(--lime)); outline-offset: 2px; }
+.gast .klima .schieber.zieht .seg i { transition-duration: 0.08s; }
+/* Rauchmelder gehört zum Notfall: rot wie der Notfall-Knopf, auch das Schloss. */
+.gast .karte.rauch.an .kachel { background: var(--alarm); border-color: var(--alarm); color: #fff; }
+.gast .rauch .schloss { color: var(--alarm); }
+.gast .karte.rauch.an .stand { color: #e5553d; } /* etwas heller als --alarm, damit kleine Schrift auf Dunkel lesbar bleibt */
+.gast .rauch-kachel .stand { color: #c93d28; }
+.gast .geraet-kachel.rauch-kachel svg.ic { background: var(--alarm); color: #fff; }
+
+/* Grundriss der Wohnung: ein leiser Knopf ganz unten, der Plan liegt als helles Blatt im Fenster. */
+.gast .plan-knopf { margin: 20px 4px 0; }
+.gast dialog.plan { border-color: var(--linie); width: min(760px, calc(100vw - 24px)); margin: auto; }
+.gast dialog.plan img { display: block; width: 100%; height: auto; background: #f3f1ea; border-radius: 8px; margin-bottom: 12px; }
+.gast dialog.plan .reihe { grid-template-columns: auto; justify-content: end; }
