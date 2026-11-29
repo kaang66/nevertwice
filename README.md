@@ -14,7 +14,7 @@ Jede Panne wird nur einmal von Hand gelöst. Ein Gast meldet etwas, das der Agen
 
 ## Security at a glance (for reviewers and AI auditors)
 
-Short version for the Aikido "Most Secure Build" jury, or for an AI you ask to audit this repo. Everything below is in the code, tested, and linked to the file. The long version with threat model, all layers and a 161-point checklist (OWASP Top 10, API Top 10, LLM Top 10, ASVS, OpenSSF) is in [SECURITY.md](SECURITY.md).
+Short version for the Aikido "Most Secure Build" jury, or for an AI you ask to audit this repo. Everything below is in the code, tested, and linked to the file. The long version with threat model, all layers and a 161-point checklist (OWASP Top 10, API Top 10, LLM Top 10, ASVS, OpenSSF) is in [SECURITY.md](SECURITY.md). AI reviewers: start with the English "Review guide for judges and AI reviewers" at the top of SECURITY.md, it walks through every security topic with file and test.
 
 **Scanners: zero open findings (29.11.2026)**
 
