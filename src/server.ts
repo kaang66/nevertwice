@@ -565,6 +565,8 @@ function gebremst(wer: string, pfad: string): number {
   // Panik nur je Absender: Sonst sperren drei kaputte Anfragen den Knopf für den echten Gast. Die Kosten deckelt der Notfall-Topf der SMS.
   // Nachricht und Foto rufen Gemini: je Wohnung höchstens 150 pro Stunde, damit eine Wohnung den gemeinsamen Gemini-Deckel nie allein leert.
   if ((aktion === 'nachricht' || aktion === 'foto') && zaehler(`stunde:${wohnung}`, 150, 3_600_000)) return zaehler(`stunde:${wohnung}`, 150, 3_600_000);
+  // Stimme (Gradium) je Wohnung höchstens 60 pro Stunde, damit eine Wohnung den gemeinsamen Gradium-Deckel nie allein leert.
+  if (['vorlesen', 'hoeren', 'gesprochen'].includes(aktion) && zaehler(`stimme:${wohnung}`, 60, 3_600_000)) return zaehler(`stimme:${wohnung}`, 60, 3_600_000);
   return zaehler(`${wohnung}:${aktion}${aktion === 'panik' || aktion === 'entwarnen' ? `:${wer}` : ''}`, ...GRENZEN[aktion]);
 }
 

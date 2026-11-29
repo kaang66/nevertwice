@@ -24,6 +24,9 @@ export function pruefe(geheimnis: string, req: IncomingMessage, pfad: string, k:
   if (pfad === '/team' && gleich(k, team)) return { ok: true, team: true, setze: keks('nt_team', team, https) };
   if (gleich(c.nt_team, team)) return { ok: true, team: true };
   if (!fuerGaeste(pfad)) return { ok: false, team: false };
+  // Grundriss nur mit dem Schlüssel genau dieser Wohnung (Cookie), nicht für jeden.
+  const plan = /^\/grundriss-([a-z0-9-]+)\.svg$/.exec(pfad);
+  if (plan) return { ok: gleich(c[`nt_w_${plan[1]}`], token(geheimnis, `wohnung:${plan[1]}`)), team: false };
   const wohnung = /^\/(?:w|api\/gast)\/([^/]+)/.exec(pfad);
   if (wohnung) {
     const id = wohnung[1];

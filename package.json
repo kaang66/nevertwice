@@ -7,8 +7,8 @@
     "node": ">=23.6"
   },
   "scripts": {
-    "start": "AIKIDO_BLOCK=true node --env-file-if-exists=.env -r @aikidosec/firewall/instrument src/server.ts",
-    "jury": "AIKIDO_BLOCK=true HOST=0.0.0.0 JURY=1 node --env-file-if-exists=.env -r @aikidosec/firewall/instrument src/server.ts",
+    "start": "AIKIDO_BLOCK=true AIKIDO_CLIENT_IP_HEADER=x-nt-ip node --env-file-if-exists=.env -r @aikidosec/firewall/instrument src/server.ts",
+    "jury": "AIKIDO_BLOCK=true AIKIDO_CLIENT_IP_HEADER=x-nt-ip HOST=0.0.0.0 JURY=1 node --env-file-if-exists=.env -r @aikidosec/firewall/instrument src/server.ts",
     "test": "node --test"
   },
   "dependencies": {

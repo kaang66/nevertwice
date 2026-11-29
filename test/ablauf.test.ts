@@ -163,13 +163,13 @@ test('Start-Regel WLAN: Router-Neustart über die Steckdose, ohne Mensch', async
   assert.equal(n.schritte!.length, 2);
   await gastSchreibt(w.z, w.u, 'BA', 'ja');
   assert.equal(w.z.faelle.at(-1)!.ergebnis, 'ohne_mensch');
-  assert.equal(r1.erfolge, 12);
+  assert.equal(r1.erfolge, 11); // BA hat im Bestand schon ein "ja" zu R-1: je Buchung zählt es nur einmal
   w.ok();
 
   // Wohnung ohne Router-Steckdose: Die Regel kann nicht greifen, das zählt nicht gegen sie.
   await gastSchreibt(w.z, w.u, 'BC', 'WLAN geht nicht');
   assert.equal(w.z.faelle.at(-1)!.anwendungen[0].ausgang, 'abgebrochen');
-  assert.deepEqual([r1.erfolge, r1.fehlschlaege, r1.offen], [12, 1, 0]);
+  assert.deepEqual([r1.erfolge, r1.fehlschlaege, r1.offen], [11, 1, 0]);
   assert.match(w.z.tickets.at(-1)!.grund!, /Steckdose für router nicht erreichbar/);
   w.ok();
 });

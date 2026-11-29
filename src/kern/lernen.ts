@@ -385,8 +385,9 @@ export function meldeAusgang(z: Zustand, u: Umgebung, a: Anwendung, ausgang: 'ge
   const r = z.regeln.find((x) => x.id === a.regelId && x.version === a.version);
   if (!r) return; // feste Regel oder inzwischen neue Version: zählt nicht
   r.offen = Math.max(0, r.offen - 1);
-  const schonGezaehlt = buchungId !== undefined && z.faelle.some((f) => f.buchungId === buchungId && f.anwendungen.some((x) => x !== a && x.regelId === a.regelId && x.version === a.version && x.ausgang === 'nicht_geholfen'));
-  if (ausgang === 'geholfen') r.erfolge++;
+  const schonGezaehlt = buchungId !== undefined && z.faelle.some((f) => f.buchungId === buchungId && f.anwendungen.some((x) => x !== a && x.regelId === a.regelId && x.version === a.version && x.ausgang === ausgang));
+  // je Buchung zählt ein "ja" oder "nein" nur einmal, sonst bläst ein Gast die Zahl auf
+  if (ausgang === 'geholfen' && !schonGezaehlt) r.erfolge++;
   if (ausgang === 'nicht_geholfen' && !schonGezaehlt) r.fehlschlaege++;
   bewerte(u, r);
 }

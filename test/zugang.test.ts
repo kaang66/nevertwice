@@ -131,3 +131,8 @@ test('Am Rechner: Objekt mit kaputtem toString als Text gibt eine saubere Absage
   const r = await fetch(`${basis}/api/gast/ka12-3/nachricht?demo=1`, { method: 'POST', body: '{"text":{"toString":1}}' });
   assert.notEqual(r.status, 500);
 });
+
+// Grundrisse nur mit dem Schlüssel genau dieser Wohnung.
+test('Von außen: Grundriss nur mit dem Cookie dieser Wohnung', async () => {
+  assert.equal((await aussen('/grundriss-lindenhof-loft-31.svg')).status, 403);
+});
