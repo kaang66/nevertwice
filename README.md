@@ -135,7 +135,11 @@ Vonage (SMS ans Team) ist gestrichen, es gibt kein Konto. Der Adapter `src/adapt
 
 Ausführlich, mit Bedrohungsmodell, allen Schichten und der geprüften Liste (OWASP Top 10, API Top 10, LLM Top 10, ASVS, OpenSSF, 161 Punkte mit Belegen): [SECURITY.md](SECURITY.md). Angriff auf die laufende Instanz zum Nachmachen: `node werkzeuge/angriff.ts <URL>`.
 
-Das Repo ist bei Aikido verbunden (Code, Abhängigkeiten, Geheimnisse, Infrastruktur). Stand jetzt: 0 offene Befunde.
+Das Repo ist bei Aikido verbunden (Code, Abhängigkeiten, Geheimnisse, Infrastruktur). Stand 29.11., 12:00: 0 offene Befunde in beiden Repos und auf der Live-Domain, GitHub CodeQL ebenfalls 0. Die wenigen ignorierten Treffer sind Fehlalarme, jeder mit schriftlicher Begründung in Aikido.
+
+![Aikido Repositories: 0 offene Befunde](docs/aikido/repos.jpg)
+
+![Aikido Domain: 0 offene Befunde](docs/aikido/domain.jpg)
 
 Was Aikido gefunden hat und was daraus wurde:
 
