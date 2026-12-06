@@ -12,6 +12,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@aikidosec/firewall": "1.9.1"
+    "@aikidosec/firewall": "1.9.2"
   }
 }
